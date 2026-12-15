@@ -1,0 +1,4809 @@
+:root {
+  --bg: #121212;
+  --bg-soft: #1a1a1a;
+  --bg-soft2: #202020;
+  --line: #2c2c2c;
+  --text: #e8e8e8;
+  --muted: #9a9a9a;
+  --accent: #c62828;
+  --accent-soft: #ef5350;
+  --good: #43a047;
+  --win-soft: #8fcf8f;
+  --loss-soft: #e39b9b;
+  --warn: #f9a825;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* Подсказка есть только там, где есть data-tip; интерактивные элементы
+   переопределяют курсор ниже своими классами. */
+:where([data-tip]) { cursor: help; }
+
+html {
+  scrollbar-color: #3a3a3a #171717;
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #171717; }
+::-webkit-scrollbar-thumb {
+  background: #3a3a3a;
+  border-radius: 6px;
+  border: 2px solid #171717;
+}
+::-webkit-scrollbar-thumb:hover { background: #555; }
+::-webkit-scrollbar-corner { background: #171717; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+a { color: var(--accent-soft); }
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+
+h1 { font-size: 22px; margin: 0; letter-spacing: .2px; }
+h1 span { color: var(--muted); font-weight: 400; font-size: 13px; display: block; margin-top: 2px; }
+h1 span a { color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; }
+h1 span a:hover { color: var(--text); }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+button, select {
+  background: var(--bg-soft2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover, select:hover { border-color: #444; }
+/* Нативный список режимов/лимита: тёмный, с акцентным выделением вместо
+   системного синего. */
+select {
+  color-scheme: dark;
+  accent-color: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5'%3E%3Cpath d='M0 0h10L5 5z' fill='%239a9a9a'/%3E%3C/svg%3E");
+  background-position: calc(100% - 14px) 50%;
+  background-size: 10px 5px;
+  background-repeat: no-repeat;
+}
+select:focus {
+  outline: 1px solid var(--accent);
+  border-color: var(--accent);
+}
+select option {
+  background-color: var(--bg-soft2);
+  color: var(--text);
+}
+select option:hover,
+select option:focus,
+select option:checked {
+  background-color: var(--accent);
+  color: #fff;
+}
+
+/* Свой список вместо нативного: управляемые цвета наведения и выбора. */
+.cselect {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  min-width: 86px;
+}
+.cselect-native { display: none !important; }
+.cselect-btn {
+  width: 100%;
+  height: 34px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--bg-soft2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5'%3E%3Cpath d='M0 0h10L5 5z' fill='%239a9a9a'/%3E%3C/svg%3E");
+  background-position: calc(100% - 14px) 50%;
+  background-size: 10px 5px;
+  background-repeat: no-repeat;
+}
+.cselect-btn:hover { border-color: #444; }
+.cselect-btn:focus {
+  outline: none;
+  border-color: rgba(198, 40, 40, .55);
+  box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .10);
+}
+.cselect-btn:disabled { opacity: .5; cursor: default; }
+/* «Врозь»: в поле «Режим» появились события — белая обводка. */
+.field.is-events .cselect-btn { border-color: #e8e8e8; }
+.cselect-menu {
+  position: absolute;
+  z-index: 210;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-height: 280px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #1b1b1b;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+}
+.cselect-item {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+/* Заголовок группы внутри списка: «События» */
+.cselect-head {
+  padding: 7px 10px 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: default;
+}
+.cselect-item:hover,
+.cselect-item:focus,
+.cselect-item.is-active {
+  outline: none;
+  background: var(--accent);
+  color: #fff;
+}
+.field .cselect { display: block; width: 100%; }
+
+/* Свой календарь: системный синий в нём не используется. */
+.cdate {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.cdate-native { display: none !important; }
+.cdate-btn {
+  position: relative;
+  width: 100%;
+  height: 34px;
+  padding: 0 34px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--bg-soft2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.cdate-btn.is-empty { color: var(--muted); }
+.cdate-btn:hover { border-color: #444; }
+.cdate-btn:focus {
+  outline: none;
+  border-color: rgba(198, 40, 40, .55);
+  box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .10);
+}
+.cdate-btn::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  opacity: .75;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9a9a' stroke-width='1.7'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 9h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cdate-pop {
+  position: absolute;
+  z-index: 220;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 272px;
+  padding: 10px;
+  border: 1px solid #333;
+  border-radius: 10px;
+  background: #1b1b1b;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .6);
+}
+.cdate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.cdate-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.cdate-nav {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cdate-nav:hover { color: #fff; }
+.cdate-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cdate-weekday {
+  height: 22px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 22px;
+  text-align: center;
+}
+.cdate-day {
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cdate-day:hover,
+.cdate-day:focus {
+  outline: none;
+  background: var(--accent);
+  color: #fff;
+}
+.cdate-day.is-selected {
+  background: var(--accent);
+  color: #fff;
+}
+.cdate-day.is-today {
+  box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .65);
+}
+.cdate-day:disabled,
+.cdate-day.is-disabled {
+  color: #555;
+  background: none;
+  box-shadow: none;
+  cursor: default;
+}
+.cdate-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.cdate-link {
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--accent-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cdate-link:hover { color: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); }
+button.primary:hover { background: #b71c1c; }
+button:disabled { opacity: .5; cursor: default; }
+
+/* Кнопка синхронизации не меняет ширину: во время работы она показывает
+   этап и спиннер, а после — результат. Ширина зарезервирована под самый
+   длинный текст, чтобы соседние кнопки не сдвигались. */
+#sync {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 172px;
+  white-space: nowrap;
+}
+#sync.is-busy { cursor: progress; }
+#sync.is-busy:disabled { opacity: .85; }
+.sync-spinner {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: sync-spin .7s linear infinite;
+}
+@keyframes sync-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-spinner { animation-duration: 1.8s; }
+}
+
+.status { color: var(--muted); font-size: 12.5px; }
+.status b { color: var(--text); font-weight: 600; }
+.status-warn { color: var(--warn); }
+.banner {
+  display: none;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  background: #2a1414;
+  border: 1px solid #5c2323;
+  color: #ffcdd2;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.banner.show { display: flex; }
+.banner #bannerText { flex: 1 1 auto; min-width: 0; }
+.banner button { flex: 0 0 auto; white-space: nowrap; }
+
+/* Уведомление о новой версии: один раз после обновления, внизу справа. */
+.update-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  background: var(--bg-soft2);
+  border: 1px solid var(--line);
+  color: #e6e6e6;
+  padding: 12px 14px;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .5);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.update-toast[hidden] { display: none; }
+.update-toast button {
+  background: none;
+  border: none;
+  color: #9a9a9a;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.update-toast button:hover { color: #fff; }
+
+/* Тост «Кот»: напоминание о поддержке. Это просто кот без фона и рамки,
+   слева от него текст; клик по коту открывает поддержку, крестик на миске
+   убирает кота. */
+.cat-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 420px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.cat-toast[hidden] { display: none; }
+.cat-toast-text {
+  flex: 1 1 auto;
+  align-self: center;
+  color: #e6e6e6;
+  font-size: 13px;
+  line-height: 1.45;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+  max-width: 240px;
+}
+.cat-toast-cat {
+  position: relative;
+  flex: 0 0 auto;
+  width: 150px;
+  height: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+.cat-toast-cat img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45));
+}
+.cat-toast-close {
+  position: absolute;
+  left: 50%;
+  top: 84.5%;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  color: #222;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  z-index: 2;
+}
+.cat-toast-close:hover { background: #fff; }
+
+/* ------------------------------- controls ------------------------------- */
+
+.controls {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px 16px;
+  margin-bottom: 18px;
+}
+
+.role-switch {
+  --role-color: #e8e8e8;
+  --role-ink: #121212;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 440px);
+  margin: 0 auto 14px;
+  padding: 4px;
+  border: 1px solid #2c2c2c;
+  border-radius: 999px;
+  background: #151515;
+  isolation: isolate;
+}
+.role-switch[data-role="survivor"] {
+  --role-color: #285a82;
+  --role-ink: #fff;
+}
+.role-switch[data-role="all"] {
+  --role-color: #e8e8e8;
+  --role-ink: #121212;
+}
+.role-switch[data-role="killer"] {
+  --role-color: #c62828;
+  --role-ink: #fff;
+}
+.role-switch.side-switch { width: min(100%, 560px); }
+.side-switch .role-option { padding: 0 8px; gap: 5px; min-width: 0; font-size: 12.5px; }
+.side-switch .role-dot { flex: 0 0 auto; }
+.role-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: var(--role-color);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  transition: transform .22s ease, background .22s ease;
+  z-index: 0;
+}
+.role-switch[data-role="survivor"] .role-thumb { transform: translateX(0); }
+.role-switch[data-role="all"] .role-thumb { transform: translateX(100%); }
+.role-switch[data-role="killer"] .role-thumb { transform: translateX(200%); }
+.role-option {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .18s ease;
+}
+.role-option:hover { color: var(--text); }
+.role-option.is-active { color: var(--role-ink); }
+.role-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .55;
+}
+.role-option.is-active .role-dot { opacity: 1; }
+
+.filter-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(180px, 1.2fr)
+    minmax(140px, .95fr)
+    minmax(150px, 1.1fr)
+    minmax(150px, 1.1fr)
+    auto
+    auto
+    auto;
+  gap: 10px;
+  align-items: flex-end;
+  padding-top: 14px;
+  border-top: 1px solid #242424;
+}
+/* Кнопки фильтров не растягиваются: ширина — по содержимому. */
+.filter-grid .void-switch,
+.filter-grid .reset { justify-self: start; }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+/* Место под фильтр противника сохраняется, чтобы при смене роли
+   остальные поля не прыгали по ширине и порядку. */
+#killerField.is-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+.field > span {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.field select,
+.field input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--bg-soft2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  color-scheme: dark;
+}
+.field select { padding-right: 28px; }
+.field select:focus,
+.field input:focus {
+  outline: 1px solid var(--accent);
+  border-color: var(--accent);
+}
+.field-wide { flex: 1.5 1 170px; }
+/* Период: одна кнопка, внутри пресеты и календарь диапазона. */
+.period-field { grid-column: span 1; }
+.period-picker { position: relative; width: 100%; }
+.period-btn {
+  position: relative;
+  width: 100%;
+  height: 34px;
+  padding: 0 32px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-soft2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.period-btn:hover { border-color: #444; }
+.period-btn:focus {
+  outline: none;
+  border-color: rgba(198, 40, 40, .55);
+  box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .10);
+}
+.period-btn::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  opacity: .75;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9a9a' stroke-width='1.7'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 9h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.period-pop {
+  position: absolute;
+  z-index: 230;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 320px;
+  max-width: calc(100vw - 40px);
+  padding: 10px;
+  border: 1px solid #333;
+  border-radius: 10px;
+  background: #1b1b1b;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .6);
+}
+.period-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.period-presets button {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #202020;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.period-presets button:hover { border-color: #555; }
+.period-presets button.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.period-cal { border-top: 1px solid #2c2c2c; padding-top: 8px; }
+.period-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.period-cal-head span {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.period-nav {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.period-nav:hover { color: #fff; }
+.period-cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 2px;
+}
+.period-cal-week span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 22px;
+  text-align: center;
+}
+.period-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.period-cal-grid .cdate-day.is-in-range {
+  background: rgba(198, 40, 40, .22);
+  border-radius: 0;
+}
+.period-cal-grid .cdate-day.is-start,
+.period-cal-grid .cdate-day.is-end {
+  background: var(--accent);
+  color: #fff;
+}
+.period-cal-foot {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+/* Переключатель прерванных: скрыты → вместе → только. */
+.void-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  width: 168px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-soft2);
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+  flex: 0 0 auto;
+}
+.void-switch:hover { border-color: #444; color: var(--text); }
+.void-switch .void-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .45;
+}
+.void-switch .void-state { color: var(--text); font-weight: 600; }
+/* «Вместе» у прерванных и «врозь» у сезонных — белая рамка, как активная роль. */
+.void-switch[data-state="all"],
+.void-switch[data-state="split"] { border-color: #e8e8e8; }
+.void-switch[data-state="all"] .void-dot,
+.void-switch[data-state="split"] .void-dot { background: #e8e8e8; opacity: 1; }
+.void-switch[data-state="only"] { border-color: var(--accent); }
+.void-switch[data-state="only"] .void-dot { background: var(--accent); opacity: 1; }
+.reset {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.reset:hover { color: var(--text); border-color: #444; }
+
+/* Узкое окно: поля остаются в одной строке, кнопки уходят второй строкой —
+   так ни одна не вылезает за край. */
+@media (max-width: 1140px) {
+  .filter-grid {
+    grid-template-columns:
+      minmax(180px, 1.2fr)
+      minmax(140px, .95fr)
+      minmax(150px, 1.1fr)
+      minmax(150px, 1.1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .controls { padding: 12px; }
+  .role-switch { width: 100%; }
+  .role-option { font-size: 12px; padding: 0 6px; gap: 5px; }
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .period-field { grid-column: 1 / -1; }
+  #killerField.is-empty { display: none; }
+  .void-switch, .reset { width: 100%; }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.card {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.card .k { color: var(--muted); font-size: 12px; }
+.card .v { font-size: 24px; font-weight: 700; margin-top: 4px; }
+.card .s { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+.role-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.role-stats:empty { display: none; }
+.role-stats.single { grid-template-columns: 1fr; }
+.role-block {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px 16px;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+.role-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.role-head h3 { font-size: 15px; margin: 0; font-weight: 600; color: #ddd; }
+.role-head span { color: var(--muted); font-size: 12px; }
+
+/* Лёгкая обводка блоков ролей: выживший — синяя, убийца — красная,
+   в «Общей» — нейтральная белая у обеих. */
+.role-block.role-survivor {
+  border-color: rgba(40, 90, 130, .55);
+  box-shadow: inset 0 0 0 1px rgba(40, 90, 130, .10);
+}
+.role-block.role-killer {
+  border-color: rgba(198, 40, 40, .55);
+  box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .10);
+}
+#roleStats[data-role="all"] .role-block.role-survivor,
+#roleStats[data-role="all"] .role-block.role-killer {
+  border-color: rgba(232, 232, 232, .38);
+  box-shadow: inset 0 0 0 1px rgba(232, 232, 232, .06);
+}
+.role-cards {
+  margin-bottom: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+  container-type: inline-size;
+}
+.role-cards .card {
+  min-width: 0;
+  padding: 9px 10px;
+}
+.role-cards .card.namecard { grid-column: span 2; position: relative; overflow: hidden; }
+
+/* Тонирующий фон плитки: рваная текстура с сайта, по роли персонажа.
+   Лежит под портретом (.card-bg) и текстом; края гасит маска, чтобы
+   рваная кромка ассета не читалась как обрез плитки. */
+.role-cards .card.namecard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: 120% auto;
+  background-position: center;
+  opacity: .5;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .08) 0%, rgba(0, 0, 0, .45) 32%, #000 68%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, .08) 0%, rgba(0, 0, 0, .45) 32%, #000 68%);
+}
+.role-cards .card.namecard.bg-survivor::before { background-image: url("img/survivor_bg.png"); }
+.role-cards .card.namecard.bg-killer::before { background-image: url("img/killer_bg.png"); }
+.role-cards .card.wide { grid-column: span 2; }
+.role-cards .card .card-bg {
+  position: absolute;
+  top: 0;
+  right: -9.1%;
+  bottom: 0;
+  width: 70%;
+  background-size: cover;
+  background-position: center 20%;
+  /* Компромисс: портрет частично пропускает текстуру — оттенок остаётся,
+     но заметно слабее, чем при .42. */
+  opacity: .6;
+  pointer-events: none;
+}
+/* Текст остаётся над портретом (.card-bg — позиционированный слой). */
+.role-cards .card.namecard > .k,
+.role-cards .card.namecard > .v,
+.role-cards .card.namecard > .s { position: relative; z-index: 1; }
+.role-cards .card .v {
+  font-size: 19px;
+  line-height: 1.3;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.role-cards .card[data-tip] { cursor: help; }
+
+/* длинные имена должны помещаться в карточку при любой ширине блоки */
+@container (max-width: 522px) {
+  .role-cards .card.namecard .v { font-size: 17px; }
+}
+@container (max-width: 471px) {
+  .role-cards .card.namecard .v { font-size: 16px; }
+}
+@container (max-width: 447px) {
+  .role-cards .card.namecard .v { font-size: 15px; }
+}
+
+@media (max-width: 980px) { .role-stats { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .role-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 430px) {
+  .role-cards { grid-template-columns: 1fr; }
+  .role-cards .card.namecard { grid-column: span 1; }
+}
+
+section {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px 16px;
+  margin-bottom: 16px;
+  position: relative;
+}
+section h2 { font-size: 15px; margin: 0 0 10px; color: #ddd; font-weight: 600; padding-right: 30px; }
+section h2 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+.section-toggle {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+.section-toggle:hover { color: #fff; background: #262626; }
+.section-toggle .chev { font-size: 14px; line-height: 1; transition: transform .15s; }
+section.collapsed .section-toggle .chev { transform: rotate(-90deg); }
+section.collapsed > :not(h2):not(.section-toggle) { display: none !important; }
+section.collapsed h2 { margin-bottom: 0; }
+
+section.collapsed {
+  display: block;
+  padding-bottom: 14px;
+}
+section.collapsed::after {
+  content: "скрыто";
+  position: absolute;
+  top: 15px;
+  right: 44px;
+  color: #6f6f6f;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1;
+  pointer-events: none;
+}
+
+section h3 { font-size: 12.5px; color: #bbb; margin: 0 0 8px; font-weight: 500; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #262626; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 12.5px; cursor: pointer; user-select: none; }
+th:hover { color: var(--text); }
+tbody tr:hover { background: #232323; }
+td.num, th.num { text-align: right; }
+td.wide { white-space: normal; }
+.empty { color: var(--muted); padding: 10px 0; }
+
+.rating-value {
+  color: var(--muted);
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar { position: relative; height: 6px; background: #2a2a2a; border-radius: 3px; min-width: 60px; overflow: hidden; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+.bar.good > i { background: var(--good); }
+
+.killer-table th:nth-child(1),
+.killer-table td:nth-child(1) { width: 32%; }
+.killer-table th:nth-child(2),
+.killer-table td:nth-child(2) { width: 30%; }
+.killer-table th:nth-child(3),
+.killer-table td:nth-child(3) { width: 13%; }
+.killer-table th:nth-child(4),
+.killer-table td:nth-child(4) { width: 12%; }
+.killer-table th:nth-child(5),
+.killer-table td:nth-child(5) { width: 13%; }
+.killer-table table { table-layout: fixed; }
+
+/* У «Убийц по числу встреч» восемь колонок: общие «Ср. убийств» и
+   «Победы» плюс мои «Мой побег», «Мои смерти» и «Мой рейтинг». Ширины
+   заданы отдельно, чтобы не ломать такую же таблицу выживших с пятью. */
+#secKillers .killer-table th:nth-child(1),
+#secKillers .killer-table td:nth-child(1) { width: 20%; }
+#secKillers .killer-table th:nth-child(2),
+#secKillers .killer-table td:nth-child(2) { width: 19%; }
+#secKillers .killer-table th:nth-child(3),
+#secKillers .killer-table td:nth-child(3) { width: 10%; }
+#secKillers .killer-table th:nth-child(4),
+#secKillers .killer-table td:nth-child(4) { width: 10%; }
+#secKillers .killer-table th:nth-child(5),
+#secKillers .killer-table td:nth-child(5) { width: 10%; }
+#secKillers .killer-table th:nth-child(6),
+#secKillers .killer-table td:nth-child(6) { width: 9%; }
+#secKillers .killer-table th:nth-child(7),
+#secKillers .killer-table td:nth-child(7) { width: 10%; }
+#secKillers .killer-table th:nth-child(8),
+#secKillers .killer-table td:nth-child(8) { width: 12%; }
+
+/* У тиммейтов семь колонок: имя и график встреч шире, числа — узкие.
+   Ширины задаются colgroup в JS, чтобы полоса не сжималась. */
+#teammatesTable table { table-layout: fixed; }
+.killer-meet { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.killer-meet .bar { flex: 1; min-width: 0; }
+.killer-meet .n { flex: 0 0 36px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.killer-meet .n .match-link { color: var(--accent-soft); }
+.killer-meet .n .match-link:hover { color: #fff; }
+
+/* ширины колонок на главной не меняются от раскрытия и сортировки */
+#teammatesTable table,
+#mapTable table,
+#survivorStats table { table-layout: fixed; }
+
+#teammatesTable th:nth-child(2) { width: 66px; }
+#teammatesTable th:nth-child(3) { width: 70px; }
+#teammatesTable th:nth-child(4) { width: 64px; }
+#teammatesTable th:nth-child(5) { width: 78px; }
+
+#mapTable th:nth-child(1) { width: 40%; }
+#mapTable th:nth-child(2) { width: 15%; }
+#mapTable th:nth-child(3) { width: 14%; }
+#mapTable th:nth-child(4) { width: 15%; }
+
+#survivorStats th:nth-child(1) { width: 30%; }
+#survivorStats th:nth-child(2),
+#survivorStats th:nth-child(3),
+#survivorStats th:nth-child(4),
+#survivorStats th:nth-child(5),
+#survivorStats th:nth-child(6) { width: 14%; }
+
+#killerTable td,
+#teammatesTable td,
+#mapTable td,
+#survivorStats td { overflow: hidden; text-overflow: ellipsis; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.grid2 > section { display: flex; flex-direction: column; margin-bottom: 0; }
+.grid2 .more-wrap { margin-top: auto; padding-top: 8px; }
+/* В режиме «убийца» «Мои убийцы» возвращаются в перки и выглядят
+   как соседний перк-блок. */
+#secPerks .perk-grid > #secMyKillers {
+  display: flex;
+  flex-direction: column;
+  background: #1c1c1c;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 10px 12px 8px;
+  /* Это section, а у section есть margin-bottom. В grid-паре он делал
+     правый блок на 16 px ниже левого. Высоту выравнивает только stretch. */
+  margin-bottom: 0;
+}
+#secPerks .perk-grid > #secMyKillers > h2 {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: #c3c3c3;
+  font-weight: 600;
+}
+#secPerks .perk-grid > #secMyKillers > h2 small {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 11px;
+  margin-left: 6px;
+}
+/* «Мои убийцы» в паре с перками остаются полноценной секцией:
+   у неё, как и у соседнего блока перков, есть кнопка сворачивания. */
+@media (max-width: 980px) { .grid2 { grid-template-columns: 1fr; } }
+
+.perk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; align-items: stretch; }
+/* Общая геометрия контейнера для обычных блоков и официальных подблоков.
+   Табличные правила ниже остаются только у .perk-block. */
+.perk-block,
+.general-subblock {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #1c1c1c;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+}
+.perk-block { padding: 10px 12px 8px; }
+.perk-block h3 { margin: 0 0 4px; font-size: 12.5px; color: #c3c3c3; font-weight: 600; }
+.perk-block h3 small { color: var(--muted); font-weight: 400; font-size: 11px; margin-left: 6px; }
+
+/* В сетке перков сворачивает вся секция — у самих блоков кнопки не нужны.
+   В паре блок перков самостоятельный, поэтому у него та же кнопка и та же
+   шапка, что у соседней секции. */
+#secPerks .perk-grid > .perk-block > .section-toggle { display: none; }
+#survivorGrid > .perk-block > .section-toggle {
+  display: inline-flex;
+}
+#survivorGrid > .perk-block {
+  padding: 14px 16px 16px;
+  border-color: var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+#survivorGrid > .perk-block h3 {
+  margin-bottom: 10px;
+  padding-right: 30px;
+  font-size: 15px;
+  color: #ddd;
+  font-weight: 600;
+}
+.perk-block.collapsed {
+  display: block;
+  padding-bottom: 12px;
+}
+.perk-block.collapsed > :not(h3):not(.section-toggle) { display: none !important; }
+.perk-block.collapsed h3 { margin-bottom: 0; }
+.perk-block.collapsed .section-toggle .chev { transform: rotate(-90deg); }
+.perk-block.collapsed::after {
+  content: "скрыто";
+  position: absolute;
+  top: 12px;
+  right: 40px;
+  color: #6f6f6f;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1;
+  pointer-events: none;
+}
+.perk-block .more-wrap { margin-top: auto; padding-top: 8px; }
+.perk-block .more-wrap:empty { display: none; }
+
+/* В роли «убийца» секции «Перки» и «Предметы» остаются обычными:
+   блоки внутри не поднимаются до самостоятельных. */
+body.role-killer #secPerks .perk-grid > #secMyKillers {
+  align-self: stretch;
+}
+
+/* «Мои убийцы» — аналог «Моих выживших»: топ-3 карточками и таблица
+   первых трёх строк, остальные строки — под спойлером. */
+/* Внутренняя обёртка — колонка на всю высоту блока: спойлер «Показать все»
+   прижат к низу, как в «Моих выживших». */
+#secMyKillers > #myKillers {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#secMyKillers .top-list { justify-content: center; gap: 8px; margin-bottom: 12px; }
+#secMyKillers .top-card {
+  flex: 0 0 calc((100% - 16px) / 3);
+  max-width: 200px;
+  height: auto;
+  aspect-ratio: 3 / 5;
+  max-height: 300px;
+}
+.my-killer-note { margin-bottom: 8px; }
+#secMyKillers table { table-layout: fixed; }
+#secMyKillers th:nth-child(1) { width: 36%; }
+#secMyKillers th:nth-child(2) { width: 16%; }
+#secMyKillers th:nth-child(3) { width: 16%; }
+#secMyKillers th:nth-child(4) { width: 16%; }
+#secMyKillers th:nth-child(5) { width: 16%; }
+#secMyKillers td { overflow: hidden; text-overflow: ellipsis; padding: 2px 8px; }
+#secMyKillers th { padding: 6px 8px; }
+#secMyKillers .charbadge img { width: 48px; height: 48px; border-radius: 10px; }
+.perk-block td, .perk-block th { padding: 4px 6px; }
+.perk-block .loadicon { margin-right: 8px; }
+.perk-block .combo .loadicon { margin-right: 0; }
+.combo { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.combo .icons { flex: 0 0 auto; }
+.perklink {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.perklink:hover, .perk[data-perk]:hover {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.perklink .tableicon { margin-right: 0; }
+.perklink.perk {
+  width: 34px;
+  height: 34px;
+  margin: 3px 6px 3px 2px;
+}
+/* Спойлер предметов прижат к низу блока, как у перков: пара растягивается
+   по высокой половине, и кнопка должна стоять на одной линии с соседом. */
+#itemsMineMore, #itemsMineOnlyMore, #itemsTeamMore, #itemsTeamOnlyMore, #itemsEnemyMore, #itemsEnemyOnlyMore {
+  margin-top: auto;
+  padding-top: 4px;
+}
+.perk[data-perk] { cursor: pointer; }
+@media (max-width: 980px) { .perk-grid { grid-template-columns: 1fr; } }
+
+/* ---------------------------- timeline ---------------------------- */
+
+.timeline-wrap { position: relative; }
+/* Прокрутка включается только кнопкой «N дн. скрыто». */
+.timeline-scroll { overflow-x: hidden; }
+.timeline-wrap.is-open .timeline-scroll { overflow-x: auto; }
+
+.timeline {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+  height: 164px;
+  width: 100%;
+  padding-top: 6px;
+}
+.timeline .day {
+  flex: 1 1 0;
+  min-width: 24px;
+  max-width: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  cursor: pointer;
+  position: relative;
+  border-radius: 3px;
+}
+.timeline .day:hover { background: #232323; }
+/* Не использовать здесь класс empty: общий .empty задаёт padding: 10px 0
+   и сжимает столбики, из-за чего их низ оказывается выше остальных. */
+.timeline .day.is-empty { cursor: default; }
+.timeline .bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 128px;
+}
+.timeline .stack {
+  display: flex;
+  flex-direction: column;
+  width: 55%;
+  max-width: 64px;
+}
+.timeline .stack i {
+  display: block;
+  width: 100%;
+  min-height: 1px;
+}
+/* Цвет столбика — итог дня, штриховка — роль «за убийцу». */
+.timeline .stack i.killer {
+  background-color: var(--accent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, .3) 0 2px,
+    transparent 2px 6px
+  );
+}
+.timeline .stack i.killer.good { background-color: var(--good); }
+.timeline .stack i.survivor { background-color: var(--accent); }
+.timeline .stack i.survivor.good { background-color: var(--good); }
+.timeline .stack i:first-child { border-radius: 2px 2px 0 0; }
+.timeline .bars i.zero {
+  display: block;
+  width: 55%;
+  max-width: 64px;
+  height: 1px;
+  background: #2a2a2a;
+}
+/* «Активность» полосами: каждый матч — своя горизонтальная полоса.
+   Победы снизу, поражения сверху; матчи за убийцу — штриховкой.
+   Полосы фиксированной толщины, поэтому столбик растёт с числом матчей,
+   а не заполняет всю высоту. Включается классом body.fx-activity-stripes. */
+.timeline .stripes { display: none; }
+body.fx-activity-stripes .timeline .bars .stack { display: none; }
+body.fx-activity-stripes .timeline .stripes {
+  display: block;
+  width: 55%;
+  max-width: 64px;
+}
+body.fx-activity-stripes .timeline .stripes-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stripe-gap, 1px);
+  transform: scaleY(var(--stripe-k, 1));
+  transform-origin: bottom center;
+}
+body.fx-activity-stripes .timeline .stripes i {
+  display: block;
+  flex: 0 0 var(--stripe-h, 2px);
+  height: var(--stripe-h, 2px);
+  border-radius: 1px;
+  background-color: var(--accent);
+}
+body.fx-activity-stripes .timeline .stripes i.win { background-color: var(--good); }
+body.fx-activity-stripes .timeline .stripes i.mid {
+  background-color: var(--good);
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, .3) 0 2px,
+      transparent 2px 6px
+    ),
+    linear-gradient(
+      135deg,
+      var(--good) 0 30%,
+      var(--accent) 70% 100%
+    );
+}
+/* Матч за убийцу: диагональный градиент от светлого к тёмному. */
+body.fx-activity-stripes .timeline .stripes i.killer {
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, .5) 0%,
+    rgba(0, 0, 0, .4) 100%
+  );
+}
+.timeline.dense { gap: 2px; justify-content: flex-start; }
+.timeline-wrap.is-all-time .timeline .day { max-width: none; }
+.timeline-wrap.is-all-time .timeline.dense { justify-content: center; }
+.timeline.dense .day {
+  flex: 1 1 0;
+  min-width: 21px;
+  max-width: 30px;
+}
+.timeline.dense .lbl {
+  height: 23px;
+  font-size: 8.5px;
+  line-height: 1.1;
+}.timeline.dense .lbl b {
+  display: block;
+  font-weight: 600;
+}
+.timeline.dense .lbl span {
+  display: block;
+  color: #666;
+  font-size: 8px;
+}
+.timeline .lbl {
+  height: 23px;
+  margin-top: 4px;
+  font-size: 9.5px;
+  color: #777;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.timeline .day:hover .lbl { color: var(--text); }
+
+/* Кнопка скрытых дней: держит левый край блока, пока скроллбар не вызван.
+   Актуальный день — справа, поэтому прячется история слева. */
+.timeline-more {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-right: 1px dashed rgba(232, 120, 120, .55);
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(232, 80, 80, .16) 0 4px,
+    rgba(232, 80, 80, .04) 4px 8px
+  );
+  color: #e88f8f;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+/* Мягкий переход к штриховке, чтобы первый видимый столбец не выглядел срезом. */
+.timeline-more::before {
+  content: "";
+  position: absolute;
+  right: -20px;
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  background: linear-gradient(90deg, var(--bg), transparent);
+  pointer-events: none;
+}
+.timeline-more:hover { color: #ffb3b3; }
+.timeline-more:focus-visible { outline: 1px solid #e88f8f; outline-offset: -2px; }
+
+/* Резерв под скроллбар берём из нижнего отступа секции, поэтому граница
+   блока и следующая секция не сдвигаются: в компактном виде на месте
+   резерва та же пустота, что была отступом. */
+#secTimeline.has-more:not(.collapsed) {
+  padding-bottom: max(0px, calc(16px - var(--tl-bar, 15px)));
+}
+#secTimeline.has-more:not(.collapsed) .timeline-scroll {
+  height: calc(var(--tl-h, 164px) + var(--tl-bar, 15px));
+}
+.tl-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: #1a1a1a;
+  color: #9a9a9a;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.tl-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background-color: #4a4a4a;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, .3) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+.timeline .day::after {
+  content: attr(data-daytip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000;
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: pre;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s;
+}
+.timeline .day:hover::after { opacity: 1; }
+
+/* ----------------------------- details ---------------------------- */
+
+.link { cursor: pointer; border-bottom: 1px dotted #4a4a4a; }
+.link:hover { color: #fff; border-bottom-color: var(--accent); }
+
+.match-link {
+  color: var(--accent-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-bottom-color: rgba(239, 83, 80, .55);
+}
+.match-link:hover {
+  color: #fff;
+  border-bottom-color: var(--accent-soft);
+  background: rgba(198, 40, 40, .16);
+}
+
+.team-note { font-size: 12.5px; line-height: 1.5; margin-bottom: 10px; }
+.team-note b { color: var(--text); font-weight: 600; }
+
+.thumb {
+  width: 128px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+  vertical-align: middle;
+  margin-right: 10px;
+  background: #222;
+}
+
+.mapcell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: normal;
+}
+
+.mapcell .thumb {
+  flex: 0 0 auto;
+  margin-right: 0;
+}
+
+.mapcell > span {
+  min-width: 0;
+}
+
+.charbadge img {
+  width: 40px; height: 40px; border-radius: 8px; object-fit: cover;
+  vertical-align: middle; margin-right: 7px; background: #222;
+}
+
+/* на главной аватары такие же крупные, как в деталях, а строки — плотнее */
+#secKillers .charbadge img,
+#secTeammates .charbadge img,
+#secSurvivors .charbadge img,
+.dt .charbadge img {
+  width: 48px; height: 48px; border-radius: 10px;
+}
+
+#secKillers td,
+#secTeammates td,
+#secSurvivors td,
+.dt td { padding: 2px 8px; }
+
+#secKillers th,
+#secTeammates th,
+#secSurvivors th,
+.dt th { padding: 6px 8px; }
+
+/* таблицы в модалках: ширины колонок не меняются от сортировки и раскрытия */
+.dt table { table-layout: fixed; }
+.dt th:first-child,
+.dt td:first-child { width: 46%; }
+.dt td { overflow: hidden; text-overflow: ellipsis; }
+
+/* таблицы матчей и перков на главной тоже держат ширину колонок */
+.match-table table,
+.perk-block table { table-layout: fixed; }
+.match-table td,
+.perk-block td { overflow: hidden; text-overflow: ellipsis; }
+.perk-block th:first-child,
+.perk-block td:first-child { width: 46%; }
+
+.match-table .charbadge img,
+.match-table .recent-opponents img {
+  background: #222;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.match-table .charbadge img {
+  width: 72px; height: 72px; margin-right: 10px;
+}
+
+/* Объединённая ячейка «дата + карта»: карта как фон, дата в левом
+   нижнем углу, название — в правом верхнем. */
+.match-table td.recent-when-map {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(120deg, #242424 0%, #1b1b1b 55%, #141414 100%);
+}
+.match-table th[data-key="mapName"] { text-align: right; }
+/* «Режим» — сортируемая колонка без ячеек: подпись по центру между
+   «Когда» и «Карта», а сам режим выводится в углу карты. */
+.match-table th[data-key="mode"] { text-align: center; }
+.match-table .recent-map-mode {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  z-index: 1;
+  max-width: calc(100% - 20px);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, .85);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.match-table .recent-map-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, .08) 0%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(0, 0, 0, .62) 100%
+  );
+  pointer-events: none;
+}
+.match-table .recent-map-foot {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 5px;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.match-table .recent-map-date {
+  flex: 0 0 auto;
+  color: rgba(255, 255, 255, .82);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+}
+.match-table .recent-map-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
+}
+.match-table .recent-map-name .link {
+  color: #fff;
+  border-bottom-color: rgba(255, 255, 255, .45);
+}
+
+/* Узкая колонка «Итог»: только иконка, без текста. */
+.match-table th[data-key="outcome"],
+.match-table td.recent-outcome { text-align: center; }
+/* Числовые колонки и «Итог» не должны получать многоточие: при узком окне
+   Chrome обрезал короткое значение и рисовал «…» справа от иконки/времени.
+   Это относится и к «Истории матчей», и к блоку «Матчи». */
+.match-table td.num,
+.match-table th.num,
+.match-table td.recent-outcome,
+.match-table th[data-key="outcome"] {
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.match-table td .resicon {
+  width: 36px;
+  height: 36px;
+  vertical-align: middle;
+}
+/* Значок жертвоприношения с сайта плотнее по краям — 28 px достаточно. */
+.match-table td .resicon.sacrificed {
+  width: 28px;
+  height: 28px;
+}
+
+/* В строке, где я убийца, колонка «Противник» показывает выживших.
+   Портреты квадратные, без рамок и скруглений — того же типа, что в «Я»,
+   и растягиваются до 56 px, насколько позволяет ячейка. */
+.match-table .recent-opponents {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 72px;
+}
+.match-table .recent-opponents img {
+  flex: 1 1 0;
+  width: auto;
+  height: 72px;
+  min-width: 0;
+  max-width: 72px;
+  max-height: 72px;
+  aspect-ratio: 1;
+}
+.match-table .recent-opponents-more {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 72px;
+  max-height: 72px;
+  height: 72px;
+  aspect-ratio: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 10px;
+  background: #222;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* картинка задаёт высоту строки — никаких отступов вокруг */
+.match-table td,
+#mapTable td {
+  padding: 0 8px;
+}
+.match-table th,
+#mapTable th {
+  padding: 6px 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #2a2a2a;
+  color: #bbb;
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+.recent-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.recent-controls label { color: var(--muted); font-size: 12.5px; display: flex; gap: 6px; align-items: center; }
+/* Сортировка по режиму не показала другие режимы: подсказываем, что выборку
+   можно расширить. */
+#more.mode-hint,
+.match-more.mode-hint,
+.cselect.mode-hint .cselect-btn {
+  border-color: rgba(198, 40, 40, .55);
+  box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .10);
+  outline: none;
+}
+
+.more-wrap { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+.rail {
+  position: fixed;
+  left: max(8px, calc(50vw - 660px));
+  top: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 40;
+}
+.rail button {
+  width: 62px;
+  height: 62px;
+  padding: 2px;
+  border-radius: 10px;
+  font-size: 10px;
+  line-height: 1.15;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+}
+.rail button:hover, .rail button.active {
+  color: #fff;
+  background: #241314;
+  border-color: var(--accent);
+}
+@media (max-width: 1320px) {
+  /* Не прячем навигацию: на ноутбуке 1280 px рейл иначе исчезает совсем. */
+  .rail {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 10px;
+  }
+  .rail button {
+    width: auto;
+    min-width: 58px;
+    height: 38px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+}
+
+section[id] { scroll-margin-top: 12px; }
+
+.more-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 2px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.more-btn::before,
+.more-btn::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #333;
+  transition: background .12s;
+}
+.more-btn:hover { color: var(--text); }
+.more-btn:hover::before,
+.more-btn:hover::after { background: #5a5a5a; }
+.more-label { white-space: nowrap; }
+.more-chev {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.more-btn.open .more-chev {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+/* таблица под превью: та же «линия со стрелкой», что у «Показать все» */
+.preview-fold { margin-top: 2px; }
+.preview-fold > summary.more-btn { list-style: none; }
+.preview-fold > summary.more-btn::-webkit-details-marker { display: none; }
+.preview-fold[open] > summary.more-btn .more-chev {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+.preview-fold > .dt { margin-top: 4px; }
+.preview-fold > .more-wrap { display: none; }
+.th-text { position: relative; display: inline-block; }
+.sort-ind {
+  position: absolute;
+  right: 100%;
+  margin-right: 2px;
+}
+
+/* ------------------------------ modal ----------------------------- */
+
+.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; }
+.modal[hidden] { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .65); }
+.modal-card {
+  position: relative;
+  background: #171717;
+  border: 1px solid #333;
+  border-radius: 12px;
+  width: calc(100% - 24px);
+  max-width: 1120px;
+  height: calc(100vh - 24px);
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 16px 18px 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+.modal-actions {
+  position: sticky;
+  top: 0;
+  float: right;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+.modal-close,
+.modal-back {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+.modal-back[hidden] { display: none; }
+.modal h2 { margin: 0 0 2px; font-size: 21px; }
+.modal h2 .resicon { margin-left: 6px; vertical-align: -2px; width: 24px; height: 24px; }
+.modal h2 .badge { vertical-align: 3px; }
+.modal .sub { color: var(--muted); font-size: 12.5px; }
+.modal h3 { font-size: 13px; color: #bbb; margin: 12px 0 6px; }
+
+/* Модалка поддержки проекта: то же окно-карточка, без вкладок и «назад». */
+.donate { padding: 8px 2px 4px; }
+.donate-head { margin-bottom: 12px; }
+.donate-title { display: block; font-size: 21px; line-height: 1.2; }
+.donate-text {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d6d6d6;
+  max-width: 480px;
+}
+.donate-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+  background: #e6a63a;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .15s ease, transform .05s ease;
+}
+.donate-cta:hover { background: #f0b54a; }
+.donate-cta:active { transform: translateY(1px); }
+
+.perk-head { display: flex; gap: 14px; align-items: flex-start; }
+.combo-head { align-items: center; }
+.combo-tiles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  max-width: 520px;
+}
+.combo-slot {
+  width: 132px;
+  height: 132px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.combo-pic {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #222;
+  box-shadow: inset 0 0 0 1px #2b2b2b;
+}
+.combo-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.combo-diamond { overflow: visible; }
+.combo-diamond .perk {
+  width: 94px;
+  height: 94px;
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .combo-slot { width: 96px; height: 96px; }
+  .combo-diamond .perk { width: 68px; height: 68px; }
+}
+.perk-head-visual {
+  width: 132px;
+  height: 132px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.perk-head-visual .perk { width: 94px; height: 94px; margin: 0; }
+.perk-head-visual .subject-item {
+  width: 132px;
+  height: 132px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #222;
+  box-shadow: inset 0 0 0 1px #2b2b2b;
+}
+.perk-head-visual .subject-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* «Предмет + аддоны» в шапке: обычная квадратная плитка предмета (та же,
+   что на странице предмета), аддоны наложены на её правый край. */
+.combo-subject .combo-art { width: 100%; height: 100%; }
+.combo-subject .slots {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.combo-subject .slot {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px dashed rgba(150, 150, 150, .42);
+  background: rgba(22, 22, 22, .28);
+}
+.combo-subject .slot.filled {
+  border: 1px dashed rgba(150, 150, 150, .42);
+  background: #161616;
+}
+.combo-subject .slot .addon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+  border-radius: 9px;
+}
+/* Плитка предмета в комбинированной шапке (выживший + предмет): слоты
+   меньше, чем в одиночной шапке, и стоят в правом нижнем углу. */
+.combo-item .slots {
+  position: absolute;
+  right: 6px;
+  bottom: 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.combo-item .slot {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px dashed rgba(150, 150, 150, .42);
+  background: rgba(22, 22, 22, .28);
+}
+.combo-item .slot.filled {
+  border: 1px dashed rgba(150, 150, 150, .42);
+  background: #161616;
+}
+.combo-item .slot .addon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1px;
+  border-radius: 5px;
+}
+.head-plus {
+  align-self: center;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  margin: 0 -2px;
+  flex: 0 0 auto;
+}
+.perk-head-main { min-width: 0; flex: 1 1 320px; }
+.perk-head-main h2 { overflow-wrap: anywhere; }
+.perk-head-title {
+  font-size: 16px;
+  color: #ddd;
+  margin: 1px 0 4px;
+  overflow-wrap: anywhere;
+}
+.perk-head-extra {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.detail-head { display: flex; gap: 16px; align-items: flex-start; }
+.detail-head > .head-main { flex: 1 1 0; min-width: 0; }
+.portrait-wrap { position: relative; flex: 0 0 auto; border-radius: 12px; overflow: hidden; }
+.portrait-lg {
+  width: 132px;
+  height: 132px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #222;
+  display: block;
+}
+/* Подпись роли — как имя на карточке-аватаре: без овала, поверх градиента. */
+.role-badge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, .9), rgba(0, 0, 0, .55) 55%, rgba(0, 0, 0, 0));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+  white-space: nowrap;
+}
+.role-badge.me { color: #fff; }
+.role-badge.mate { color: #3b6f9b; }
+.role-badge.enemy { color: #ef5350; }
+
+.top-list { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-bottom: 14px; }
+.top-card {
+  position: relative;
+  display: block;
+  flex: 1 1 140px;
+  max-width: 200px;
+  height: 170px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #2b2b2b;
+  border-radius: 10px;
+  background: #181818;
+  text-align: center;
+  cursor: pointer;
+}
+.top-card:hover { border-color: var(--accent); }
+
+/* Плитка узкая — чипы сжимаем, чтобы подпись и строка плашек всегда
+   занимали две строки, а не три. Порог подобран по ширине карточек
+   в блоках сущностей и в «Чаще всего». */
+.top-card { container-type: inline-size; }
+@container (max-width: 190px) {
+  .top-card .st-chip { padding: 0 4px; font-size: 10.5px; }
+  .top-card .st .resicon-sm { width: 14px; height: 14px; }
+  .top-card .st-star { font-size: 10.5px; }
+  .top-card.item-card .st .st-chip,
+  .top-card.combo-card .st .st-chip { padding: 0 4px; font-size: 10.5px; }
+}
+
+/* Карты на главной: пять карточек делят ширину блока целиком. Иначе справа
+   остаётся пустой отступ, а плашки «19 матчей · 66,7% · ★6,5» (им нужно
+   ~189 px) переносятся на вторую строку и рейтинг уезжает в третью. */
+#secMaps .top-list { justify-content: center; }
+#secMaps .top-card { max-width: 220px; }
+
+/* Фон плиток «Моих выживших» и «Моих убийц» — та же рваная текстура, что
+   у «Я — выживший / Я — убийца». Портреты — вырезки с прозрачным фоном,
+   поэтому текстура лежит ПОД ними: цвет самой вырезки не меняется, фон
+   виден вокруг силуэта. */
+#secSurvivors .top-card::before,
+#secMyKillers .top-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: .55;
+  pointer-events: none;
+}
+#secSurvivors .top-card::before { background-image: url("img/survivor_bg.png"); }
+#secMyKillers .top-card::before { background-image: url("img/killer_bg.png"); }
+/* Портрет и подпись — над фоном; сама подпись ещё и над портретом. */
+#secSurvivors .top-card > img,
+#secMyKillers .top-card > img {
+  position: relative;
+  z-index: 1;
+}
+#secSurvivors .top-card .cap,
+#secMyKillers .top-card .cap {
+  z-index: 2;
+}
+
+/* на главной карточки одной ширины и высоты, не зависят от соседней блоки:
+   три в ряд, остаток — по центру */
+#secSurvivors #survivorTable { flex: 1; display: flex; flex-direction: column; }
+#secSurvivors .top-list { justify-content: center; gap: 8px; margin-bottom: 12px; }
+#secSurvivors .top-card {
+  flex: 0 0 calc((100% - 16px) / 3);
+  max-width: 200px;
+  height: auto;
+  aspect-ratio: 3 / 5;
+  max-height: 300px;
+}
+.top-card > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.top-card .cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 8px 7px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .9), rgba(0, 0, 0, .58) 55%, rgba(0, 0, 0, 0));
+}
+.top-card .nm {
+  font-size: 13.5px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top-card .st {
+  font-size: 12px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, .9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top-card .st .stat-win { color: var(--win-soft); }
+.top-card .st .stat-loss { color: var(--loss-soft); }
+.top-card .st-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 1px;
+}
+.top-card .st-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(14, 14, 14, .66);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+  color: #ececec;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+.top-card .st-chip.st-matches { color: rgba(255, 255, 255, .82); }
+.top-card .st-chip.st-rating {
+  color: #ffd479;
+  background: rgba(58, 42, 10, .72);
+  box-shadow: inset 0 0 0 1px rgba(255, 212, 121, .28);
+}
+.top-card .st-star {
+  color: #ffcf6b;
+  font-size: 12px;
+  line-height: 1;
+}
+.top-card .st .resicon-sm {
+  width: 16px;
+  height: 16px;
+  margin-left: 0;
+  vertical-align: 0;
+}
+td .stat-win { color: var(--win-soft); }
+td .stat-loss { color: var(--loss-soft); }
+td .resicon-sm { width: 18px; height: 18px; vertical-align: -3px; margin-left: 6px; }
+td .cell-stat { white-space: nowrap; }
+
+.map-hero .mapbig { height: 220px; }
+
+.record { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
+.rec-win { color: #4caf50; font-size: 30px; font-weight: 800; line-height: 1; }
+.rec-draw { color: #cfcfcf; font-size: 30px; font-weight: 800; line-height: 1; }
+.rec-loss { color: #e53935; font-size: 30px; font-weight: 800; line-height: 1; }
+.rec-sep { color: #666; font-size: 22px; }
+.rec-cap { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.rec-extra { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+.char-corner {
+  margin-left: auto;
+  margin-right: 0;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  background: #1c1c1c;
+}
+.char-corner .cap { color: var(--muted); font-size: 13px; }
+.char-corner .icons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.char-corner .loadicon { width: 56px; height: 56px; border-radius: 8px; flex: 0 0 auto; }
+.char-corner .corner-sep {
+  width: 1px;
+  height: 40px;
+  flex: 0 0 auto;
+  background: #333;
+  margin: 0 2px;
+}
+@media (max-width: 700px) {
+  .detail-head { flex-wrap: wrap; }
+  .char-corner {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    margin: 12px 0 0;
+    align-items: flex-start;
+    overflow-x: auto;
+  }
+}
+
+.detail-cards { margin: 14px 0 0; }
+#modalBody.no-data .detail-cards,
+#modalBody.no-data .detail-head,
+#modalBody.no-data .side-cap,
+#modalBody.no-data details.detail-block:not(.no-data-host) {
+  filter: blur(3px);
+  pointer-events: none;
+  user-select: none;
+}
+#modalBody.no-data .no-data-host {
+  position: relative;
+  border-left: 3px solid var(--accent);
+  overflow: hidden;
+}
+.no-data-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 18px 16px;
+  font-size: 15px;
+  color: #ddd;
+}
+.no-data-line strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffb3b3;
+}
+.all-side { display: contents; }
+.side-cap {
+  grid-column: 1 / -1;
+  margin: 18px 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #bbb;
+}
+.all-side:first-child .side-cap { margin-top: 0; }
+
+/* «Чаще всего» — сводка-сравнение, а не список сущностей. Поэтому у блоки
+   свой акцент и заголовок-плашка, а внутри каждого среза не один постер,
+   а топ-3 строками: имя, полоса доли и проценты читаются без подсказок. */
+.detail-block.often-block {
+  margin-top: 14px;
+  border-color: #3a2323;
+  background:
+    linear-gradient(180deg, rgba(198, 40, 40, .12), rgba(198, 40, 40, 0) 130px),
+    #1b1b1b;
+}
+.often-block > summary {
+  padding: 12px 14px 11px 16px;
+  border-bottom: 1px solid #332626;
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-size: 13.5px;
+  letter-spacing: .02em;
+  color: #f0e6e6;
+}
+.often-block > summary .db-note {
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.often-block > .detail-body { padding: 12px 14px 14px; }
+
+.often-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.often-group {
+  min-width: 0;
+  margin: 0;
+  padding: 9px 10px 8px;
+  border: 1px solid #2b2b2b;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .025);
+}
+.often-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #2b2b2b;
+}
+.often-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #dedede;
+}
+.often-sub {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.often-rows { display: flex; flex-direction: column; gap: 1px; }
+.often-row {
+  display: grid;
+  grid-template-columns: 13px 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.often-row:hover { background: #272727; }
+.often-rank {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6d6d6d;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.often-row:first-child .often-rank { color: var(--accent-soft); }
+.often-art {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #242424;
+  box-shadow: inset 0 0 0 1px #343434;
+}
+.often-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.often-art-combo { overflow: visible; }
+.often-art .combo-art { width: 100%; height: 100%; }
+.often-art .combo-art > img { border-radius: 7px; }
+/* Компактные аддоны в «Чаще всего»: та же разметка слотов, что в плитке,
+   но уменьшенная под 34-пиксельную иконку. */
+.often-art .combo-art .item-art { border-radius: 7px; }
+.often-art .slots {
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.often-art .slot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px dashed #3d3d3d;
+  background: #161616;
+}
+.often-art .slot.filled {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.often-art .slot .addon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #1f1f1f;
+  box-shadow: 0 0 0 2px #1b1b1b;
+}
+.often-main { min-width: 0; }
+.often-row-combo .often-main { padding-left: 6px; }
+.often-name {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: #ececec;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.often-bar {
+  display: block;
+  height: 3px;
+  margin-top: 3px;
+  border-radius: 99px;
+  background: #303030;
+  overflow: hidden;
+}
+.often-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #8e2020, var(--accent-soft));
+}
+.often-val {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #d2d2d2;
+  text-align: right;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.often-val em {
+  display: block;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.combo-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.combo-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Плитка предмета по макету: арт-зона с витражным градиентом, крупная иконка
+   с обрезкой по краям плитки, справа колонка слотов аддонов, подпись на
+   #101010 в две строки. Обычный предмет — та же плитка с пустыми слотами. */
+.top-card.item-card,
+.top-card.combo-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background:
+    radial-gradient(80% 70% at 35% 25%, rgba(198, 40, 40, .16), transparent 72%),
+    linear-gradient(160deg, #232323, #181818 65%);
+}
+.top-card.item-card .art,
+.top-card.combo-card .art {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+.top-card.item-card .item-art,
+.top-card.combo-card .item-art {
+  position: absolute;
+  left: 1cqi;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 72cqi;
+  height: 102%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .7));
+}
+.top-card.item-card .slots,
+.top-card.combo-card .slots {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.top-card.item-card .slot,
+.top-card.combo-card .slot {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px dashed rgba(150, 150, 150, .42);
+  background: rgba(22, 22, 22, .28);
+}
+.top-card.item-card .slot.filled,
+.top-card.combo-card .slot.filled {
+  border: 1px dashed rgba(150, 150, 150, .42);
+  padding: 0;
+  background: #161616;
+}
+.top-card.item-card .slot .addon,
+.top-card.combo-card .slot .addon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+  border-radius: 9px;
+  background: transparent;
+}
+.top-card.item-card .cap,
+.top-card.combo-card .cap {
+  position: static;
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 3px;
+  padding: 10px 6px 8px;
+  background: #101010;
+  border-top: 1px solid #2a2a2a;
+}
+.top-card.item-card .nm,
+.top-card.combo-card .nm {
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+}
+.top-card.item-card .st-chips,
+.top-card.combo-card .st-chips { gap: 4px; justify-content: center; }
+.top-card.item-card .st-chip,
+.top-card.combo-card .st-chip { padding: 0 7px; font-size: 11px; }
+@media (max-width: 1100px) {
+  .often-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .often-grid { grid-template-columns: 1fr; }
+  .often-block > summary .db-note { display: none; }
+}
+
+.detail-block {
+  background: #1e1e1e;
+  border: 1px solid #2b2b2b;
+  border-radius: 10px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.detail-block h3 { margin: 0 0 8px; font-size: 13px; color: #ddd; }
+.detail-block summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ddd;
+  user-select: none;
+}
+.detail-block summary::-webkit-details-marker { display: none; }
+.detail-block summary:hover { color: #fff; }
+.detail-block summary .chev { color: #777; font-size: 14px; line-height: 1; transition: transform .15s; }
+.detail-block:not([open]) summary .chev { transform: rotate(-90deg); }
+.detail-body { padding: 0 14px 12px; }
+
+.detail-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; align-items: start; }
+.detail-grid .detail-block { margin-top: 0; }
+.detail-wide { grid-column: 1 / -1; }
+.detail-body { overflow-x: auto; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+
+.side-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.side-tabs + .side-tabs { margin-top: 6px; }
+.side-tab {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: #1e1e1e;
+  border: 1px solid #333;
+}
+.side-tab:hover { color: var(--text); }
+.side-tab.active { color: #fff; background: #241314; border-color: var(--accent); }
+
+.seq { display: flex; gap: 8px; align-items: flex-end; }
+.seq-day { flex: var(--n, 1) 1 0; min-width: 0; }
+.seq-day + .seq-day { border-left: 1px solid #353535; }
+.seq-bars { display: flex; gap: 3px; align-items: stretch; height: 58px; }
+.seq-bar {
+  flex: 1 1 0;
+  min-width: 5px;
+  border-radius: 3px;
+  background: #3a3a3a;
+  cursor: pointer;
+}
+.seq-bar:hover { outline: 1px solid #777; }
+.seq-daylbl {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid #2c2c2c;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: #777;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+.seq-bar.win { background: #43a047; }
+/* Ничья: диагональный переход по 135° (зелёный 0–30%, красный 70–100%),
+   сверху штриховка проекта 2/6, 30%. */
+.seq-bar.mid {
+  background-color: var(--good);
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, .3) 0 2px,
+      transparent 2px 6px
+    ),
+    linear-gradient(
+      135deg,
+      var(--good) 0 30%,
+      var(--accent) 70% 100%
+    );
+}
+.seq-bar.loss { background: #c62828; }
+/* За убийцу: та же штриховка, что у роли в «Активности», и на победе, и на
+   поражении. Ничью не трогаем — у неё свой диагональный переход. */
+.seq-bar.killer:not(.mid) {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, .3) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+.tableicon {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-right: 8px;
+  background: #222;
+}
+
+tr[data-match] { cursor: pointer; }
+tr[data-map] { cursor: pointer; }
+.mapmeta .link { border-bottom-color: rgba(255, 255, 255, .45); }
+
+.resicon { width: 44px; height: 44px; vertical-align: middle; }
+
+.loadicon {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: #222;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.match-hero {
+  position: relative;
+  margin-top: 12px;
+  border: 1px solid #2c2c2c;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1a1a1a;
+}
+
+.mapbig {
+  width: 100%;
+  height: clamp(180px, 28vh, 320px);
+  object-fit: cover;
+  display: block;
+  background: #222;
+}
+
+.mapmeta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 12px 8px;
+  text-align: center;
+  color: #e8e8e8;
+  font-size: 13px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .75) 70%);
+}
+
+.loadout { display: flex; flex-direction: column; gap: 6px; }
+.icons { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.plus, .sep { color: #777; margin: 0 4px; }
+
+.perk {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(45deg);
+  border-radius: 5px;
+  overflow: hidden;
+  background: #222;
+  margin: 6px 7px;
+}
+.perk img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: rotate(-45deg) scale(1.35);
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #262626;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+.prow.killer { background: #241314; border-color: #4a1d1f; }
+.prow.me { background: #1b2430; border-color: #2b3a4a; }
+.prow .pinfo { min-width: 150px; }
+.prow .pinfo .nm { font-weight: 600; font-size: 15px; }
+.prow .portrait { width: 64px; height: 64px; }
+.prow .loadout { flex: 1; flex-direction: row; gap: 16px; flex-wrap: wrap; }
+
+.tip {
+  position: fixed;
+  z-index: 300;
+  max-width: 300px;
+  background: #000;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre-line;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+}
+
+.muted { color: var(--muted); }
+.foot { color: #6f6f6f; font-size: 12px; margin-top: 18px; }
+
+/* Статистика аккаунта с сайта. Стоит сразу под статистикой архива и повторяет
+   её язык: выживший слева, убийца справа. Период и режим берутся из основных
+   фильтров, отдельных переключателей у блока нет. */
+.general-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.general-updated { color: var(--muted); }
+.general-updated[data-tip] { cursor: help; }
+.general-scope {
+  padding: 2px 8px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  color: #8d8d8d;
+  font-size: 11px;
+  font-weight: 600;
+}
+.general-warn {
+  padding: 2px 8px;
+  border: 1px solid #5c2323;
+  border-radius: 999px;
+  background: #2a1414;
+  color: #ffcdd2;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Верхняя строка — обычные карточки дашборда, а не слипшаяся строка. */
+.general-totals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.general-totals .card .v {
+  font-size: 21px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.general-totals .card .s { margin-top: 3px; }
+
+.general-group { margin-top: 20px; }
+.general-group:first-of-type { margin-top: 0; }
+.general-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.general-group-head h3 {
+  margin: 0;
+  color: #ddd;
+  font-size: 14px;
+  font-weight: 600;
+}
+.general-group-head small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.general-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+.general-pair.single { grid-template-columns: 1fr; }
+.general-pair > .role-stats { margin-bottom: 0; }
+
+/* Модификатор блока: базовая геометрия — у .perk-block, здесь только
+   голова/тело и цветная полоса роли. */
+.general-subblock {
+  min-width: 0;
+  padding: 10px 12px 12px;
+}
+.general-subblock-survivor { border-top: 2px solid rgba(40, 90, 130, .45); }
+.general-subblock-killer { border-top: 2px solid rgba(198, 40, 40, .45); }
+.general-subblock-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.general-subblock-head h4 {
+  margin: 0;
+  color: #d6d6d6;
+  font-size: 13px;
+  font-weight: 600;
+}
+.general-subblock-head span { color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.general-subblock-body { min-width: 0; }
+.general-subblock .general-table { width: 100%; }
+
+.perk-grid.single { grid-template-columns: 1fr; }
+.general-perk-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.general-perk-name .perk {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  margin: 0;
+  border-radius: 3px;
+}
+.general-perk-name .perk img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: rotate(-45deg) scale(1.35);
+}
+.perk-block .general-perks { table-layout: fixed; }
+.perk-block .general-perks th:first-child,
+.perk-block .general-perks td:first-child { width: 28px; }
+.general-role .role-cards { margin-bottom: 0; }
+
+.general-table-wrap { overflow-x: auto; }
+.general-table tr.general-extra { display: none; }
+.general-more-wrap { margin-top: 4px; }
+/* Размеры строк — как у таблиц главной. */
+.general-table { font-size: 14px; }
+.general-table th,
+.general-table td { padding: 6px 8px; }
+.general-table th { cursor: default; }
+.general-table th.general-sortable { cursor: pointer; user-select: none; }
+.general-table th.general-sortable:hover { color: var(--text); }
+.general-table td { font-variant-numeric: tabular-nums; }
+.general-table td:first-child { color: var(--muted); }
+.perk-block .general-table th,
+.perk-block .general-table td { padding: 4px 6px; }
+
+/* Длинные имена не должны распирать таблицу: фиксируем колонки,
+   а имя обрезаем многоточием (полное — в подсказке). */
+.general-chars { table-layout: fixed; }
+.general-chars th:nth-child(1),
+.general-chars td:nth-child(1) {
+  width: 34px;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+.general-chars th:nth-child(3),
+.general-chars td:nth-child(3) { width: 52px; }
+.general-chars th:nth-child(4),
+.general-chars td:nth-child(4) { width: 76px; }
+.general-chars th:nth-child(5),
+.general-chars td:nth-child(5) { width: 94px; }
+.general-chars th:nth-child(6),
+.general-chars td:nth-child(6) { width: 60px; }
+.general-chars th:nth-child(7),
+.general-chars td:nth-child(7) { width: 76px; }
+.general-name-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.general-perks { table-layout: fixed; }
+.general-perks th:nth-child(1),
+.general-perks td:nth-child(1) { width: 28px; }
+.general-perks th:nth-child(3),
+.general-perks td:nth-child(3) { width: 76px; }
+.general-perks th:nth-child(4),
+.general-perks td:nth-child(4) { width: 94px; }
+.general-perk-name { width: 100%; }
+.general-perk-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.general-char-row { cursor: pointer; }
+.general-char-row:hover { background: #232323; }
+.general-char-row.is-open { background: #232323; }
+.general-char-toggle { color: var(--muted); }
+.general-chev {
+  display: inline-block;
+  width: 12px;
+  color: var(--muted);
+}
+.general-char-detail > td {
+  padding: 12px 10px 16px;
+  background: #181818;
+  white-space: normal;
+}
+.general-table tr.general-char-detail > td { color: var(--text); }
+.general-detail-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.general-detail-cards .card { padding: 9px 10px; }
+.general-detail-cards .card .v {
+  color: var(--text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.general-detail-sub {
+  margin: 10px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+/* В подробностях персонажа контейнер должен занимать всю ширину,
+   иначе грид эмблем сжимается в один столбец. */
+.general-detail-emblems { display: block; margin-top: 2px; }
+.general-char-detail .general-emblems {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.general-char-detail .general-emblem {
+  min-height: 72px;
+  padding: 8px 8px 8px 10px;
+}
+.general-char-detail .general-emblem-art { width: 46px; height: 46px; }
+.general-char-detail .general-emblem-value { font-size: 18px; }
+
+/* Карточка эмблемы как на сайте: название и сумма слева, иконка
+   лучшего качества справа, поверх цветного фона качества. */
+.general-emblems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+.general-emblem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 86px;
+  padding: 10px 8px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: linear-gradient(150deg, #202020 0%, #151515 100%);
+  overflow: hidden;
+}
+.general-emblem-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.general-emblem-name {
+  color: #d6d6d6;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.general-emblem-name::after {
+  content: "›";
+  margin-left: 5px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.general-emblem-value {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.general-emblem-bar {
+  display: flex;
+  width: 100%;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #2a2a2a;
+}
+.general-emblem-bar i { display: block; height: 100%; }
+.general-qb-iridescent { background: #d64545; }
+.general-qb-gold { background: #e2bc5c; }
+.general-qb-silver { background: #c2cad1; }
+.general-qb-bronze { background: #c08a55; }
+.general-emblem-art {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.general-emblem-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.general-empty {
+  padding: 8px 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.general-empty-live {
+  max-width: 720px;
+  padding: 12px 0;
+  line-height: 1.45;
+}
+
+.general-note {
+  max-width: 720px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.general-cover { max-width: 720px; margin-top: 12px; }
+.general-cover-text { color: var(--muted); font-size: 12.5px; }
+.general-cover-text b { color: var(--text); font-weight: 600; }
+
+/* В свёрнутом виде покрытие архива и полоска живут в шапке блока. */
+#generalCoverHead { display: none; }
+#secGeneral.collapsed {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 92px 10px 16px;
+}
+body:not(.role-killer):not(.role-survivor) #secGeneral {
+  border-color: rgba(232, 232, 232, .38);
+  box-shadow: inset 0 0 0 1px rgba(232, 232, 232, .06);
+}
+#secGeneral.collapsed h2 {
+  flex: 0 0 auto;
+  margin: 0;
+  padding-right: 0;
+}
+#secGeneral.collapsed > #generalCoverHead {
+  display: flex !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+#generalCoverHead .general-cover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+#generalCoverHead .general-cover-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#generalCoverHead .general-bar {
+  flex: 0 0 180px;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  #secGeneral.collapsed { flex-wrap: wrap; }
+  #secGeneral.collapsed > #generalCoverHead { flex-basis: 100%; }
+  #generalCoverHead .general-bar { flex-basis: 120px; }
+}
+.general-bar {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  background: #2a2a2a;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.general-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+@media (max-width: 980px) {
+  .general-pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .general-totals { grid-template-columns: 1fr; }
+}
+
+
+/* ==========================================================================
+   Настройки и подключаемые эффекты (перенос из TEST_EFFECTS).
+   Всё включается классами на <body>: по умолчанию страница выглядит как раньше.
+   ========================================================================== */
+
+/* ---- settings.css ---- */
+/* ==========================================================================
+   Настройки и визуальные функции DBDVibe (локальный предпросмотр).
+   Подключается после dashboard.css и visual-fx.css, только в изолированной
+   копии для теста. Не входит в расширение.
+   ========================================================================== */
+
+/* ------------------------------ Кнопка языка ------------------------------ */
+#langBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  border-color: #444;
+  background: var(--bg-soft2);
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 8px;
+  letter-spacing: .04em;
+}
+#langBtn:hover {
+  border-color: var(--fx-gold, #d8a13a);
+  color: #fff;
+}
+#langBtn .lang-icon {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z'/></svg>") center / contain no-repeat;
+  vertical-align: -2px;
+}
+
+/* ------------------------------ Сердечко: поддержать --------------------- */
+#donateBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  font-size: 16px;
+  line-height: 1;
+  border-color: #444;
+  background: var(--bg-soft2);
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 8px;
+}
+#donateBtn:hover {
+  border-color: var(--fx-gold, #d8a13a);
+  filter: brightness(1.15);
+}
+
+/* ------------------------------ Шестерёнка ------------------------------ */
+#settingsBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 18px;
+  line-height: 1;
+  border-color: #444;
+  background: var(--bg-soft2);
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 8px;
+}
+#settingsBtn:hover {
+  border-color: var(--fx-gold, #d8a13a);
+  color: #fff;
+}
+#settingsBtn .gear {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8a13a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/></svg>") center / contain no-repeat;
+  vertical-align: -3px;
+}
+
+/* ------------------------------ Модалка настроек ------------------------------ */
+#modalBody .settings-wrap {
+  padding: 2px 2px 6px;
+}
+#modalBody .settings-wrap h2 {
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+#modalBody .settings-wrap .sub {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-bottom: 14px;
+}
+#modalBody .settings-group {
+  border: 1px solid #2c2c2c;
+  border-radius: 10px;
+  padding: 6px 12px 10px;
+  margin-bottom: 14px;
+  background: rgba(255, 255, 255, .02);
+}
+#modalBody .settings-group h3 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #b8b8b8;
+}
+#modalBody .settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 2px;
+  border-bottom: 1px solid #262626;
+}
+#modalBody .settings-row:last-child {
+  border-bottom: 0;
+}
+
+/* Категории-спойлеры в настройках */
+#modalBody .settings-cat {
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  margin: 6px 0;
+  background: rgba(255, 255, 255, .015);
+}
+#modalBody .settings-cat > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  user-select: none;
+}
+#modalBody .settings-cat > summary::-webkit-details-marker {
+  display: none;
+}
+#modalBody .settings-cat > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform .15s ease;
+  margin-right: 2px;
+}
+#modalBody .settings-cat[open] > summary::before {
+  transform: rotate(45deg);
+}
+#modalBody .settings-cat > summary:hover {
+  background: rgba(255, 255, 255, .03);
+}
+#modalBody .settings-cat > .settings-group,
+#modalBody .settings-cat > .settings-season {
+  margin: 0 12px 12px;
+}
+#modalBody .settings-row .st-label {
+  font-size: 14px;
+  color: var(--text);
+}
+#modalBody .settings-row .st-label small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+#modalBody .settings-row .st-control {
+  flex: none;
+}
+
+/* Вложенный «под блоками»: чекбокс слева от тумблера в одной строке.
+   st-control-under — flex row: [чекбокс «под блоками»] [тумблер],
+   выровнено по вертикальному центру ряда. */
+#modalBody .settings-row .st-control-under {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+#modalBody .st-under {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  line-height: 1;
+  white-space: nowrap;
+}
+#modalBody .st-under:hover {
+  color: #c9c9c9;
+}
+#modalBody .st-under input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+#modalBody .st-under-box {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #4c4c4c;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .05);
+  transition: background .15s, border-color .15s, box-shadow .15s;
+  flex: none;
+}
+#modalBody .st-under input:checked + .st-under-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#modalBody .st-under input:checked + .st-under-box::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Названия событий: та же строка, но с полем ввода */
+#modalBody .settings-season {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 2px;
+  border-bottom: 1px solid #262626;
+}
+#modalBody .settings-season:last-child {
+  border-bottom: 0;
+}
+#modalBody .settings-season .st-label {
+  font-size: 14px;
+  color: var(--text);
+}
+#modalBody .settings-season .st-label small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+#modalBody .settings-season .st-input {
+  flex: none;
+  width: 210px;
+  padding: 6px 9px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  font-size: 13px;
+}
+#modalBody .settings-season .st-input::placeholder {
+  color: var(--muted);
+}
+#modalBody .st-input.st-number {
+  flex: none;
+  width: 74px;
+  padding: 6px 9px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+#modalBody .st-input.st-number::-webkit-outer-spin-button,
+#modalBody .st-input.st-number::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#modalBody .st-input.st-number:focus {
+  border-color: var(--accent, #4a9eff);
+  outline: none;
+}
+#modalBody .st-input.st-number:disabled {
+  opacity: .5;
+}
+#modalBody .st-number-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 4px;
+}
+#modalBody .st-number-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#modalBody .st-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 16px;
+  border: 1px solid var(--line, #333);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .04);
+  cursor: pointer;
+  user-select: none;
+}
+#modalBody .st-step svg {
+  display: block;
+  width: 9px;
+  height: 5px;
+}
+#modalBody .st-step:hover {
+  border-color: #555;
+  background: rgba(255, 255, 255, .08);
+}
+#modalBody .st-step:active {
+  background: rgba(255, 255, 255, .12);
+}
+#modalBody .st-step:focus-visible {
+  outline: none;
+  border-color: var(--accent, #4a9eff);
+}
+
+/* Переключатель */
+#modalBody .switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  vertical-align: middle;
+}
+#modalBody .switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+#modalBody .switch .slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #333;
+  border-radius: 24px;
+  transition: background-color .2s ease;
+}
+#modalBody .switch .slider::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: #bbb;
+  border-radius: 50%;
+  transition: transform .2s ease, background-color .2s ease;
+}
+#modalBody .switch input:checked + .slider {
+  background: var(--accent, #c62828);
+}
+#modalBody .switch input:checked + .slider::before {
+  transform: translateX(18px);
+  background: #fff;
+}
+
+/* Селект фона */
+#modalBody select.st-select {
+  background: var(--bg-soft2);
+  color: var(--text);
+  border: 1px solid #3a3a3a;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+}
+#modalBody select.st-select:focus {
+  outline: 1px solid var(--accent);
+}
+
+/* ------------------------------ Классы-эффекты ------------------------------ */
+
+/* 1. Выключить рейтинг: скрывает ?6,9 и колонки рейтинга */
+body.no-rating .rating-value,
+body.no-rating .st-rating,
+body.no-rating .st-chip.st-rating {
+  display: none !important;
+}
+
+/* 2. Снег — лёгкий вариант (canvas-частицы, движок startSnowSoft в 26-effects.js).
+   Контейнер создаёт и удаляет JS; классы на <body> — от настроек. */
+body.fx-snow #fxSnowSoft,
+body.fx-snow-soft #fxSnowSoft {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   3. Альтернативные фоны (отдельные слои-элементы, создаёт settings.js)
+   ========================================================================== */
+
+/* 3A. «Дыхание» — ФОНОВОЕ свечение (лежит ЗА контентом).
+     Два мягких пятна-источника:
+     слева сине-голубое (выжившие), справа красно-оранжевое (убийцы).
+     Каждое растёт из СВОЕГО центра, расположенного за плитками ролей
+     (ядро ~25% и ~75% ширины экрана); свет плавно расходится ОТ ЦЕНТРА
+     К КРАЮ ЭКРАНА, а не наоборот. Между пятнами — тёмный разрыв.
+     Нижнего затемнения нет: низ такой же, как верх. Режим роли:
+     общая — оба, выживший — только синее, убийца — только красное. */
+#fxBreath {
+  position: fixed;
+  inset: 0;
+  z-index: 0; /* фон: за контентом (.wrap) */
+  pointer-events: none;
+  overflow: hidden;
+  background: transparent;
+}
+#fxBreath .fx-breath-left,
+#fxBreath .fx-breath-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50vw;
+  height: auto;
+  transform: scale(1);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  /* Размытие убирает полосатость краёв градиента (кольца/линии) —
+     не даёт «резкого угла» при переключении сторон. */
+  filter: blur(14px);
+}
+#fxBreath .fx-breath-left {
+  left: 0;
+  transform-origin: var(--core-x, 72%) var(--core-y, 22%);
+}
+#fxBreath .fx-breath-right {
+  right: 0;
+  transform-origin: var(--core-x, 72%) var(--core-y, 22%);
+}
+/* Левое пятно («Дыхание 1»): ОДИН источник света в ядре у плитки Survivor
+   (позицию задаёт JS через --core-x/--core-y), мягкий язык света уходит
+   к краям. Второго центра на половине нет — именно он давал «круги» и
+   съезжал при сжатии. Цвет — от обводки роли: rgb(40, 90, 130). */
+#fxBreath .fx-breath-left {
+  width: 50vw;
+  background: radial-gradient(ellipse var(--dim-r, 85vw) 145vh at var(--core-x, 72%) var(--core-y, 22%),
+    rgba(96, 178, 230, .78) 0%,
+    rgba(78, 152, 208, .62) 10%,
+    rgba(60, 126, 180, .44) 24%,
+    rgba(48, 106, 154, .28) 40%,
+    rgba(38, 88, 130, .16) 58%,
+    rgba(28, 66, 100, .07) 76%,
+    rgba(18, 44, 66, .025) 90%,
+    rgba(12, 28, 40, 0) 100%);
+}
+/* Правое пятно: один источник в ядре у плитки Killer, тот же профиль.
+   Красный — ровно цвет обводки блока убийцы: rgb(198, 40, 40). */
+#fxBreath .fx-breath-right {
+  width: 50vw;
+  background: radial-gradient(ellipse var(--dim-r, 85vw) 145vh at var(--core-x, 72%) var(--core-y, 22%),
+    rgba(255, 78, 78, .78) 0%,
+    rgba(236, 62, 62, .62) 10%,
+    rgba(212, 48, 48, .44) 24%,
+    rgba(184, 40, 40, .28) 40%,
+    rgba(152, 32, 32, .16) 58%,
+    rgba(118, 24, 24, .07) 76%,
+    rgba(84, 16, 16, .025) 90%,
+    rgba(52, 8, 8, 0) 100%);
+}
+/* Видимостью пятен управляет JS (inline opacity) — CSS-значения не задаём,
+   чтобы не перебивать состояние «активная / неактивная сторона». */
+/* Маски на пятнах гасят свет к центру экрана плавно. */
+#fxBreath .fx-breath-left {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 74%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 74%, rgba(0, 0, 0, 0) 100%);
+}
+#fxBreath .fx-breath-right {
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 74%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to left, #000 0%, #000 74%, rgba(0, 0, 0, 0) 100%);
+}
+/* В solo-режиме активный слой на всю ширину, маска не нужна —
+   свет идёт симметрично из плитки по центру экрана. */
+body.fx-breath-solo-left #fxBreath .fx-breath-left,
+body.fx-breath-solo-right #fxBreath .fx-breath-right {
+  width: 100vw;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* При «Дыхании» отключаем blur-пятна visual-fx (body::before/::after),
+   иначе они рисуются поверх фона и мешают */
+body.fx-breath-bg::before,
+body.fx-breath-bg::after {
+  display: none !important;
+}
+body.fx-breath-bg .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* 3A-2. «Дыхание 2»: те же два пятна от краёв к контенту,
+     но БЕЗ нижнего затемнения — слой прозрачный к низу. */
+#fxBreath2 {
+  position: fixed;
+  inset: 0;
+  z-index: 0; /* фон: за контентом (.wrap) */
+  pointer-events: none;
+  overflow: hidden;
+  background: transparent;
+}
+#fxBreath2 .fx-breath-left,
+#fxBreath2 .fx-breath-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 46vw;
+  height: auto;
+  transform: scale(1);
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+#fxBreath2 .fx-breath-left { left: 0; transform-origin: 0% 50%; }
+#fxBreath2 .fx-breath-right { right: 0; transform-origin: 100% 50%; }
+#fxBreath2 .fx-breath-left {
+  background: radial-gradient(ellipse 34vw 72vh at 0% 42%,
+    rgba(154, 228, 255, 1) 0%,
+    rgba(142, 214, 248, .94) 12%,
+    rgba(120, 192, 238, .72) 28%,
+    rgba(96, 166, 218, .5) 46%,
+    rgba(72, 138, 190, .28) 66%,
+    rgba(0, 0, 0, 0) 82%);
+}
+#fxBreath2 .fx-breath-right {
+  background: radial-gradient(ellipse 34vw 72vh at 100% 42%,
+    rgba(255, 136, 96, 1) 0%,
+    rgba(254, 116, 84, .94) 12%,
+    rgba(244, 92, 70, .72) 28%,
+    rgba(230, 70, 58, .5) 46%,
+    rgba(210, 52, 46, .28) 66%,
+    rgba(0, 0, 0, 0) 82%);
+}
+/* Базовую видимость задаёт JS (mult .55–.95) */
+body.fx-breath2-bg #fxBreath2 .fx-breath-left,
+body.fx-breath2-bg #fxBreath2 .fx-breath-right {
+  opacity: .85;
+}
+body.fx-breath2-bg .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* 3A-3. «Дыхание 3»: две плотные вертикальные колонны света у краёв,
+     НАД .wrap (как #fxBreath). Затемнение низа — отдельная опция
+     «Затемнение низа» (слой #fxDarkBottom). JS дышит только opacity. */
+#fxBreath3 {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+#fxBreath3 .fx-breath-left,
+#fxBreath3 .fx-breath-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50vw;
+  height: auto;
+  transform: scale(1);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+#fxBreath3 .fx-breath-left { left: 0; transform-origin: 100% 50%; }
+#fxBreath3 .fx-breath-right { right: 0; transform-origin: 0% 50%; }
+#fxBreath3 .fx-breath-left {
+  background: radial-gradient(ellipse 30vw 120vh at 4% 50%,
+    rgba(240, 252, 255, 1) 0%,
+    rgba(200, 236, 255, .95) 12%,
+    rgba(160, 214, 250, .82) 26%,
+    rgba(120, 186, 238, .62) 42%,
+    rgba(84, 154, 218, .42) 58%,
+    rgba(56, 122, 188, .24) 72%,
+    rgba(32, 88, 152, .1) 84%,
+    rgba(0, 0, 0, 0) 92%);
+}
+#fxBreath3 .fx-breath-right {
+  background: radial-gradient(ellipse 30vw 120vh at 96% 50%,
+    rgba(255, 200, 158, 1) 0%,
+    rgba(255, 164, 126, .95) 12%,
+    rgba(255, 124, 96, .82) 26%,
+    rgba(246, 92, 76, .62) 42%,
+    rgba(228, 68, 60, .42) 58%,
+    rgba(206, 50, 46, .24) 72%,
+    rgba(172, 36, 36, .1) 84%,
+    rgba(0, 0, 0, 0) 92%);
+}
+body.fx-breath3-bg #fxBreath3 .fx-breath-left,
+body.fx-breath3-bg #fxBreath3 .fx-breath-right {
+  opacity: .85;
+}
+body.fx-breath3-bg .wrap {
+  position: relative;
+  z-index: 1;
+}
+body.fx-breath3-bg::before,
+body.fx-breath3-bg::after {
+  display: none !important;
+}
+
+/* 3A-4. «Затемнение низа» — отдельный слой поверх фона.
+   Раньше было частью «Дыхание 3», теперь самостоятельная опция. */
+#fxDarkBottom {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  background: linear-gradient(to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0) 38%,
+    rgba(8, 9, 10, .35) 62%,
+    rgba(4, 5, 6, .8) 84%,
+    rgba(2, 3, 4, 1) 100%);
+}
+body.fx-dark-bottom #fxDarkBottom {
+  opacity: 1;
+}
+
+/* 3B. «Туман» — медленные размытые волны по всему экрану */
+#fxMist {
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 55% at 20% 30%, rgba(110, 130, 165, .38), transparent 70%),
+    radial-gradient(45% 60% at 80% 70%, rgba(190, 120, 110, .32), transparent 70%),
+    radial-gradient(60% 80% at 50% 50%, rgba(70, 70, 80, .32), transparent 75%);
+  filter: blur(28px);
+  animation: fx-mist-drift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes fx-mist-drift {
+  0%   { transform: translate3d(-3%, -2%, 0) scale(1); }
+  50%  { transform: translate3d(2%, 1%, 0) scale(1.05); }
+  100% { transform: translate3d(4%, 3%, 0) scale(1.1); }
+}
+body.fx-mist-bg .wrap {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #fxMist {
+    animation: none;
+  }
+}
+
+/* 3C. Старый боковой вариант больше не используется (удалён дубль).
+   При «убрать фон» отключаем всё. */
+
+/* 3D. Живой фон («Пятна»): вшитые градиенты на body из visual-fx.css прячем,
+   пока тумблер включён. */
+body:not(.fx-vfx-live-bg) {
+  background: var(--bg) !important;
+}
+body:not(.fx-vfx-live-bg)::before,
+body:not(.fx-vfx-live-bg)::after {
+  display: none !important;
+}
+body:not(.fx-vfx-live-bg) .wrap::after {
+  display: none !important;
+}
+
+/* 3E. «Светлый фон» — яркий светлый фон по включению */
+body.fx-light-bg {
+  background: #e8eaed !important;
+}
+body.fx-light-bg::before,
+body.fx-light-bg::after {
+  display: none !important;
+}
+body.fx-light-bg .wrap::after {
+  display: none !important;
+}
+
+/* 4. Убрать фон: чистый плоский цвет */
+body.fx-plain-bg {
+  background: var(--bg) !important;
+}
+body.fx-plain-bg::before,
+body.fx-plain-bg::after {
+  display: none !important;
+}
+body.fx-plain-bg .wrap::after {
+  display: none !important;
+}
+
+/* ------------------------------ Доп. функции ------------------------------ */
+
+/* 5. Свечение карточек при наведении */
+body.fx-glow-cards .top-card:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 0 30px -4px rgba(216, 161, 58, .8);
+}
+
+/* 6. Пульсация заголовка секции — мягкое дыхание */
+body.fx-pulse-heads section > h2 {
+  animation: fx-h2-breathe 3s ease-in-out infinite alternate;
+}
+@keyframes fx-h2-breathe {
+  from { opacity: .82; }
+  to   { opacity: 1; }
+}
+
+/* 7. Блик на верхнем крае секции — кромка света */
+body.fx-edge-light section {
+  position: relative;
+  overflow: hidden;
+}
+body.fx-edge-light section::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent);
+  opacity: .35;
+}
+
+/* 8. Рамка-градиент у активных плиток ролей */
+body.fx-role-rings .role-option.is-active {
+  box-shadow: 0 0 0 1px rgba(216, 161, 58, .35), 0 0 18px -4px rgba(216, 161, 58, .4);
+}
+
+/* 9. Подчёркивание ссылок-кнопок золотом */
+body.fx-links-gold .link {
+  border-bottom: 1px dashed rgba(216, 161, 58, .55);
+}
+body.fx-links-gold .link:hover {
+  border-bottom-color: #fff;
+}
+
+/* 10. Плавное появление таблиц */
+body.fx-fade-tables .match-table {
+  animation: fx-fade-in .7s ease both;
+}
+body.fx-fade-tables .role-table {
+  animation: fx-fade-in .7s ease both;
+}
+@keyframes fx-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 11. Увеличение картинок при наведении */
+body.fx-zoom-hover .top-card:hover img {
+  transform: scale(1.07);
+}
+body.fx-zoom-hover .charbadge img:hover {
+  transform: scale(1.15);
+}
+body.fx-zoom-hover img {
+  transition: transform .3s ease;
+}
+
+/* 12. Тень-ореол вокруг таблиц */
+body.fx-glow-tables .match-table,
+body.fx-glow-tables .role-table {
+  box-shadow: 0 0 22px -6px rgba(216, 161, 58, .25);
+}
+
+/* 13. Плавный скролл */
+body.fx-smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+/* 15. Уважение к движению */
+@media (prefers-reduced-motion: reduce) {
+  body.fx-breath-bg::before,
+  body.fx-mist-bg::before,
+  body.fx-pulse-heads section > h2,
+  body.fx-fade-tables .match-table,
+  body.fx-fade-tables .role-table {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Дополнительные эффекты (новинки)
+   ========================================================================== */
+
+/* A. Кинематографичный снег (canvas) — создаёт #fxSnowCanvas */
+body.fx-snow-epic #fxSnowCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+}
+
+/* B. Неоновое свечение заголовков */
+body.fx-neon-heads header.top h1 {
+  text-shadow: 0 0 12px var(--accent), 0 0 30px rgba(198, 40, 40, .55);
+}
+
+/* C. Виньетка по краям */
+body.fx-vignette::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .6) 100%);
+}
+body.fx-vignette .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* D. Плавающие частицы (сатурн) — через canvas #fxParticles */
+body.fx-particles #fxParticles {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  pointer-events: none;
+}
+
+/* D2. Светлячки — canvas #fxFireflies, цвет активной стороны слайдера */
+body.fx-fireflies #fxFireflies {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  pointer-events: none;
+}
+
+/* D3. Неоновая пыль (вариант F) — canvas #fxDust, много мелких пылинок */
+body.fx-dust #fxDust {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  pointer-events: none;
+}
+
+/* D4. Пепел/искры — canvas #fxEmbers, тёплые светящиеся искры вверх */
+body.fx-embers #fxEmbers {
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  pointer-events: none;
+}
+
+/* D5. «Под блоками»: канвас лежит между фоном (z-index 0) и контентом.
+   У каждого эффекта частиц своя опция; слой переключается классом
+   under-blocks на канвасе из JS, а на body вешается флаг
+   fx-under-blocks-active. Чтобы снег/частицы были «над блоком, но под
+   содержимым блока», весь контент (.wrap) поднимаем в единый слой z-index 1:
+   тогда и фоновые подложки карточек, и их содержимое (портреты z:1,
+   подписи z:2) рисуются одним слоем ПОВЕРХ канваса z:0. Модалка (100) и
+   закладки (40) остаются выше — это системный UI. */
+body.fx-particles #fxParticles.under-blocks,
+body.fx-fireflies #fxFireflies.under-blocks,
+body.fx-dust #fxDust.under-blocks,
+body.fx-starfield #fxStarfield.under-blocks,
+body.fx-embers #fxEmbers.under-blocks,
+body.fx-snow #fxSnowSoft.under-blocks,
+body.fx-snow-epic #fxSnowCanvas.under-blocks {
+  z-index: 0;
+}
+body.fx-under-blocks-active .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* E. Стеклянные панели (frosted glass): все карточки, блоки ролей,
+   секции и вложенные подблоки получают полупрозрачную подложку
+   с размытием фона. Не задеваем элементы без собственной подложки
+   (.timeline-wrap — прозрачный, .top-card — плитка с картинкой). */
+body.fx-glass .card,
+body.fx-glass .role-block,
+body.fx-glass section,
+body.fx-glass .general-subblock,
+body.fx-glass .perk-block {
+  background: rgba(255, 255, 255, .04);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-color: rgba(255, 255, 255, .14);
+}
+
+/* E2. Стеклянные панели: внутренние элементы тоже «стеклятся» —
+   тёмные подложки портретов/иконок/аватарок и выделение строк таблиц
+   становятся полупрозрачными, линии строк — мягче. Тогда на панели
+   нет непрозрачных «рамок», весь блок выглядит единым стеклом.
+   Плитки портретов (.top-card) тоже стеклятся: полупрозрачный фон
+   вместо #181818 и мягкая рамка вместо #2b2b2b. */
+body.fx-glass .charbadge img,
+body.fx-glass .loadicon,
+body.fx-glass .thumb,
+body.fx-glass .portrait-lg,
+body.fx-glass .combo-pic,
+body.fx-glass .subject-item,
+body.fx-glass .mapbig,
+body.fx-glass .recent-opponents img,
+body.fx-glass .match-table .recent-opponents img {
+  background: rgba(255, 255, 255, .05);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10);
+}
+body.fx-glass .top-card {
+  background: rgba(255, 255, 255, .04);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-color: rgba(255, 255, 255, .10);
+}
+body.fx-glass .rail button {
+  background: rgba(255, 255, 255, .04);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-color: rgba(255, 255, 255, .10);
+}
+body.fx-glass .rail button:hover,
+body.fx-glass .rail button.active {
+  background: rgba(255, 255, 255, .08);
+}
+body.fx-glass .perklink.perk {
+  background: rgba(255, 255, 255, .05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+body.fx-glass .general-perk-diamond {
+  background: rgba(255, 255, 255, .05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+/* E3. Стеклянные панели: блок фильтров, переключатель роли, кнопки
+   фильтров и график активности тоже стеклятся — их тёмные подложки
+   (#151515 / #202020 / var(--bg-soft2)) становятся полупрозрачными. */
+body.fx-glass .controls {
+  background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .14);
+}
+body.fx-glass .role-switch {
+  background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .12);
+}
+body.fx-glass .cselect-btn,
+body.fx-glass .period-btn,
+body.fx-glass .cdate-btn,
+body.fx-glass .void-switch,
+body.fx-glass .reset {
+  background: rgba(255, 255, 255, .05);
+  border-color: rgba(255, 255, 255, .12);
+}
+body.fx-glass .cselect-menu,
+body.fx-glass .period-pop,
+body.fx-glass .cdate-pop {
+  background: rgba(30, 30, 30, .75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: rgba(255, 255, 255, .14);
+}
+body.fx-glass .timeline .day:hover {
+  background: rgba(255, 255, 255, .06);
+}
+body.fx-glass #more,
+body.fx-glass .more-wrap button {
+  background: rgba(255, 255, 255, .05);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-color: rgba(255, 255, 255, .12);
+}
+body.fx-glass .match-table td.recent-when-map {
+  background-color: rgba(255, 255, 255, .04) !important;
+}
+body.fx-glass .filter-grid .ann,
+body.fx-glass .timeline-wrap .ann,
+body.fx-glass .ann {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+/* E4. Стекло для верхней панели действий и легенды «Активности»:
+   кнопки (кроме красной .primary), плашка «за убийцу» (.tl-legend),
+   заголовки блоков с подложкой. */
+body.fx-glass .actions button:not(.primary),
+body.fx-glass #langBtn,
+body.fx-glass #settingsBtn {
+  background: rgba(255, 255, 255, .05);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-color: rgba(255, 255, 255, .12);
+}
+body.fx-glass .tl-legend {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+/* E5. Стекло для модальных окон: карточка окна и кнопки «←»/«×»
+   становятся полупрозрачными с blur. Бэкдроп (.modal-backdrop) не
+   трогаем — он затемняет фон и должен оставаться тёмным. */
+body.fx-glass .modal-card {
+  background: rgba(23, 23, 23, .72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(255, 255, 255, .14);
+}
+body.fx-glass .modal-back,
+body.fx-glass .modal-close {
+  background: rgba(255, 255, 255, .05);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-color: rgba(255, 255, 255, .12);
+}
+/* E6. Стекло для полосок заполненности и кнопки «Свернуть» (section-toggle):
+   тёмные дорожки полос и подложка кнопки-шеврона становятся полупрозрачными.
+   Цветная заливка-индикатор (.bar > i) не трогаем. */
+body.fx-glass .bar,
+body.fx-glass .general-bar {
+  background: rgba(255, 255, 255, .10);
+}
+body.fx-glass .general-emblem {
+  background: linear-gradient(150deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.02) 100%);
+  border-color: rgba(255, 255, 255, .12);
+}
+body.fx-glass .general-emblem-bar {
+  background: rgba(255, 255, 255, .10);
+}
+body.fx-glass .section-toggle {
+  background: rgba(255, 255, 255, .05);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+body.fx-glass .section-toggle:hover {
+  background: rgba(255, 255, 255, .10);
+}
+body.fx-glass tbody tr:hover,
+body.fx-glass .general-char-row:hover,
+body.fx-glass .general-char-row.is-open {
+  background: rgba(255, 255, 255, .06);
+}
+body.fx-glass th,
+body.fx-glass td {
+  border-bottom-color: rgba(255, 255, 255, .08);
+}
+
+/* F. Параллакс-фотон: лёгкий дрейф контента при движении мыши.
+   Закладки (fixed-рейл) получают тот же transform и ту же плавность,
+   чтобы двигаться синхронно с контентом. */
+body.fx-parallax .wrap,
+body.fx-parallax .rail {
+  transition: transform .3s ease-out;
+}
+
+/* G. Мерцание золота в подписи (st-chip) */
+body.fx-gold-shine .st-chip {
+  background: linear-gradient(90deg, rgba(216, 161, 58, .12), rgba(216, 161, 58, .3), rgba(216, 161, 58, .12));
+  background-size: 200% 100%;
+  animation: fx-gold-move 3s linear infinite;
+}
+@keyframes fx-gold-move {
+  from { background-position: 0 0; }
+  to   { background-position: 200% 0; }
+}
+
+/* H. Аура вокруг таблиц (мягче glow-tables) */
+body.fx-aura .match-table,
+body.fx-aura .role-table {
+  box-shadow: 0 0 40px -8px rgba(61, 126, 166, .28), 0 0 24px -8px rgba(198, 40, 40, .2);
+}
+
+/* I. Цветные числа статистики */
+body.fx-color-stats .card .v {
+  color: var(--accent-soft);
+  text-shadow: 0 0 14px rgba(198, 40, 40, .35);
+}
+
+/* J. Подчёркивание активного пункта навигации */
+body.fx-nav-glow nav button:hover {
+  box-shadow: inset 0 -2px 0 var(--fx-gold, #d8a13a);
+}
+
+/* K. Аккуратные скруглённые углы карточек больше */
+body.fx-round-cards .card,
+body.fx-round-cards .top-card {
+  border-radius: 14px;
+}
+
+/* L. Тонкая рамка-«неон» у секций при наведении */
+body.fx-neon-sections section:hover {
+  box-shadow: 0 0 0 1px rgba(198, 40, 40, .5), 0 0 30px -6px rgba(198, 40, 40, .4);
+}
+
+/* M. Плавное появление модалки */
+body.fx-modal-fade .modal-card {
+  animation: fx-modal-in .25s ease both;
+}
+@keyframes fx-modal-in {
+  from { opacity: 0; transform: scale(.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* N. Сглаживание краёв портретов */
+body.fx-soft-imgs .charbadge img {
+  border-radius: 10px;
+}
+
+/* O. «Звёздное небо» мерцание на канвасе — через JS dfx-starfield */
+body.fx-starfield #fxStarfield {
+  position: fixed;
+  inset: 0;
+  z-index: 9996;
+  pointer-events: none;
+}
+
+/* ---- visual-fx.css ---- */
+/* ==========================================================================
+   Визуальные эффекты DBDVibe (версия с диска D, переработана).
+   Только оформление: фон, свечения, hover, появление секций, рост столбиков.
+   Разметку, данные и логику не трогает.
+   Каждый блок включается классом на <body> (fx-vfx-*). Классы ставит
+   settings.js по настройкам — все эффекты по умолчанию ВЫКЛЮЧЕНЫ.
+   ========================================================================== */
+
+/* ---------- 1. «Пятна»: два пятна света + виньетка + зернистость ---------- */
+body.fx-vfx-live-bg {
+  background:
+    radial-gradient(1100px 700px at 8% -12%, rgba(61, 126, 166, .22), transparent 62%),
+    radial-gradient(1100px 720px at 92% 6%, rgba(198, 40, 40, .18), transparent 64%),
+    radial-gradient(1200px 900px at 50% 120%, rgba(216, 161, 58, .07), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+body.fx-vfx-live-bg::before,
+body.fx-vfx-live-bg::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  width: 58vmax;
+  height: 58vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .38;
+  pointer-events: none;
+  animation: fx-drift 26s ease-in-out infinite alternate;
+}
+body.fx-vfx-live-bg::before {
+  left: -20vmax;
+  top: -24vmax;
+  background: radial-gradient(circle, rgba(61, 126, 166, .62), transparent 62%);
+}
+body.fx-vfx-live-bg::after {
+  right: -22vmax;
+  bottom: -26vmax;
+  background: radial-gradient(circle, rgba(198, 40, 40, .58), transparent 62%);
+  animation-delay: -13s;
+}
+@keyframes fx-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(4vmax, 3vmax, 0) scale(1.1); }
+  100% { transform: translate3d(-3vmax, 5vmax, 0) scale(.95); }
+}
+body.fx-vfx-live-bg .wrap { position: relative; z-index: 1; }
+
+/* Тонкая зернистость поверх фона — глубина без «шума» */
+body.fx-vfx-live-bg .wrap::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- 2. Заголовок: золотой блик и ореол ---------- */
+body.fx-vfx-title-shine header.top h1 {
+  background: linear-gradient(100deg,
+    #e9e9e9 0%, #ffffff 34%, var(--fx-gold, #d8a13a) 48%, #fff2c8 52%, #ffffff 66%, #e9e9e9 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(216, 161, 58, .22));
+  animation: fx-shine 7s linear infinite;
+}
+body.fx-vfx-title-shine header.top h1 span {
+  -webkit-text-fill-color: var(--muted);
+  filter: none;
+}
+@keyframes fx-shine {
+  from { background-position: 0% 0; }
+  to   { background-position: 300% 0; }
+}
+
+/* ---------- 3. Секции: стекло, свечение кромки ---------- */
+body.fx-vfx-glass section {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, 0) 46%),
+    var(--bg-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .055),
+    0 12px 34px -20px rgba(0, 0, 0, .95);
+  transition: box-shadow .35s ease, border-color .35s ease;
+}
+body.fx-vfx-glass section:hover {
+  border-color: rgba(198, 40, 40, .42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 16px 44px -20px rgba(0, 0, 0, 1),
+    0 0 0 1px rgba(198, 40, 40, .12),
+    0 0 30px -8px rgba(198, 40, 40, .3);
+}
+body.fx-vfx-glass #secSurvivors:hover,
+body.fx-vfx-glass #secTeammates:hover {
+  border-color: rgba(61, 126, 166, .45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 16px 44px -20px rgba(0, 0, 0, 1),
+    0 0 0 1px rgba(61, 126, 166, .12),
+    0 0 30px -8px rgba(61, 126, 166, .32);
+}
+
+/* Подчёркивание заголовка секции */
+body.fx-vfx-glass section > h2 {
+  position: relative;
+  padding-bottom: 8px;
+}
+body.fx-vfx-glass section > h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 54px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--fx-killer, #c62828), rgba(198, 40, 40, 0));
+  transition: width .45s ease;
+}
+body.fx-vfx-glass section:hover > h2::after { width: 104px; }
+body.fx-vfx-glass #secSurvivors > h2::after,
+body.fx-vfx-glass #secTeammates > h2::after {
+  background: linear-gradient(90deg, var(--fx-survivor, #3d7ea6), rgba(61, 126, 166, 0));
+}
+
+/* ---------- 4. Плитки персонажей: подъём, ореол, блик ---------- */
+body.fx-vfx-cards .top-card {
+  transition: transform .3s cubic-bezier(.2, .7, .3, 1), box-shadow .3s ease, border-color .3s ease;
+  will-change: transform;
+}
+body.fx-vfx-cards .top-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .18) 48%, transparent 64%);
+  transform: translateX(-130%);
+  pointer-events: none;
+  transition: transform .7s cubic-bezier(.2, .7, .3, 1);
+}
+body.fx-vfx-cards .top-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  border-color: rgba(216, 161, 58, .6);
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 1), 0 0 34px -10px rgba(216, 161, 58, .45);
+}
+body.fx-vfx-cards .top-card:hover::after { transform: translateX(130%); }
+body.fx-vfx-cards .top-card:hover img { filter: saturate(1.12) contrast(1.05); }
+body.fx-vfx-cards .top-card img { transition: filter .35s ease, transform .5s ease; }
+
+body.fx-vfx-cards #secMyKillers .top-card:hover,
+body.fx-vfx-cards .role-cards .card.namecard.bg-killer:hover {
+  border-color: rgba(198, 40, 40, .7);
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 1), 0 0 34px -10px rgba(198, 40, 40, .55);
+}
+body.fx-vfx-cards #secSurvivors .top-card:hover,
+body.fx-vfx-cards .role-cards .card.namecard.bg-survivor:hover {
+  border-color: rgba(61, 126, 166, .7);
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 1), 0 0 34px -10px rgba(61, 126, 166, .6);
+}
+
+/* ---------- 5. Кнопки и переключатель ролей ---------- */
+body.fx-vfx-buttons button {
+  transition: transform .15s ease, box-shadow .25s ease, background-color .25s ease,
+              color .25s ease, border-color .25s ease;
+}
+body.fx-vfx-buttons button:hover { transform: translateY(-1px); }
+body.fx-vfx-buttons button:active { transform: translateY(0); }
+
+body.fx-vfx-buttons .actions button:hover {
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, .95), 0 0 20px -6px rgba(198, 40, 40, .45);
+}
+
+body.fx-vfx-buttons .role-switch .role-option.is-active {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 22px -8px rgba(198, 40, 40, .75);
+}
+
+/* ---------- 6. Таблицы: подсветка строки по роли ---------- */
+body.fx-vfx-rows tbody tr {
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+body.fx-vfx-rows tbody tr:hover {
+  background: #212121;
+  box-shadow: inset 3px 0 0 var(--fx-killer, #c62828);
+}
+body.fx-vfx-rows #secSurvivors tbody tr:hover,
+body.fx-vfx-rows #secTeammates tbody tr:hover {
+  box-shadow: inset 3px 0 0 var(--fx-survivor, #3d7ea6);
+}
+
+/* ---------- 7. Столбики активности: рост снизу + свечение ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  body.fx-vfx-bars .timeline .stack {
+    transform-origin: bottom center;
+    animation: fx-grow .6s cubic-bezier(.2, .7, .3, 1) both;
+  }
+  body.fx-vfx-bars .timeline .day:nth-child(3n) .stack { animation-delay: .04s; }
+  body.fx-vfx-bars .timeline .day:nth-child(3n+1) .stack { animation-delay: .08s; }
+  @keyframes fx-grow {
+    from { transform: scaleY(.02); opacity: .35; }
+    to   { transform: scaleY(1); opacity: 1; }
+  }
+}
+body.fx-vfx-bars .timeline .stack i.survivor.good,
+body.fx-vfx-bars .timeline .stack i.killer.good {
+  box-shadow: 0 0 12px -2px rgba(67, 160, 71, .55);
+}
+body.fx-vfx-bars .timeline .stack i.killer {
+  box-shadow: 0 0 12px -2px rgba(198, 40, 40, .5);
+}
+/* «Активность» полосами: та же анимация роста и свечение, что у столбиков.
+   Свечение — на весь столбик: на полосах 1–2 px тень не читается. */
+@media (prefers-reduced-motion: no-preference) {
+  body.fx-vfx-bars .timeline .stripes {
+    transform-origin: bottom center;
+    animation: fx-grow .6s cubic-bezier(.2, .7, .3, 1) both;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, .16));
+  }
+  body.fx-vfx-bars .timeline .day:nth-child(3n) .stripes { animation-delay: .04s; }
+  body.fx-vfx-bars .timeline .day:nth-child(3n+1) .stripes { animation-delay: .08s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.fx-vfx-bars .timeline .stripes {
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, .16));
+  }
+}
+
+/* ---------- 8. Появление секций при загрузке ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  body.fx-vfx-rise section,
+  body.fx-vfx-rise .grid2 > section,
+  body.fx-vfx-rise .general-block {
+    animation: fx-rise .55s cubic-bezier(.2, .7, .3, 1) both;
+  }
+  body.fx-vfx-rise .grid2 > section:nth-child(2) { animation-delay: .06s; }
+  @keyframes fx-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* ---------- 9. Полоса прокрутки ---------- */
+body.fx-vfx-scrollbar * {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+}
+body.fx-vfx-scrollbar ::-webkit-scrollbar { width: 10px; height: 10px; }
+body.fx-vfx-scrollbar ::-webkit-scrollbar-track { background: transparent; }
+body.fx-vfx-scrollbar ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3f3f3f, #2a2a2a);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+body.fx-vfx-scrollbar ::-webkit-scrollbar-thumb:hover { background: #4d4d4d; background-clip: padding-box; }
+
+/* ---------- 10. Фокус с клавиатуры ---------- */
+body.fx-vfx-focus :focus-visible {
+  outline: 2px solid rgba(216, 161, 58, .9);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- 11. Уважение к настройкам движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.fx-vfx-live-bg::before,
+  body.fx-vfx-live-bg::after,
+  body.fx-vfx-title-shine header.top h1,
+  body.fx-vfx-cards .top-card::after,
+  body.fx-vfx-bars .timeline .stack,
+  body.fx-vfx-rise section,
+  body.fx-vfx-rise .grid2 > section,
+  body.fx-vfx-rise .general-block {
+    animation: none !important;
+    transition: none !important;
+  }
+  body.fx-vfx-cards .top-card:hover { transform: none; }
+}
+
+/* ---------- 12. Фоны портретов-аватарок (avatar-bg.css, вынесено сюда) ------- */
+body.fx-vfx-avatars .match-table .charbadge img.bg-survivor,
+body.fx-vfx-avatars .match-table .charbadge img.bg-killer,
+body.fx-vfx-avatars .match-table .recent-opponents img.bg-survivor,
+body.fx-vfx-avatars .match-table .recent-opponents img.bg-killer {
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: normal;
+}
+body.fx-vfx-avatars .match-table .charbadge img.bg-survivor,
+body.fx-vfx-avatars .match-table .recent-opponents img.bg-survivor {
+  background-color: #10202e;
+  background-image: url("img/survivor_bg.png");
+}
+body.fx-vfx-avatars .match-table .charbadge img.bg-killer,
+body.fx-vfx-avatars .match-table .recent-opponents img.bg-killer {
+  background-color: #2a1414;
+  background-image: url("img/killer_bg.png");
+}
+body.fx-vfx-avatars .match-table .charbadge img.is-empty.bg-survivor,
+body.fx-vfx-avatars .match-table .charbadge img.is-empty.bg-killer {
+  opacity: .95;
+  background-blend-mode: normal;
+}
+
+/* ---- avatar-bg.css ---- */
+/* --------------------------------------------------------------------------
+   Фон под портретом-аватаркой в блоках «Матчи» и «История матчей».
+   Текстура та же, что у плиток «Мои выжившие / Мои убийцы»:
+   выживший — img/survivor_bg.png, убийца — img/killer_bg.png.
+   Классы bg-survivor / bg-killer ставит dashboard.js по роли портрета.
+   -------------------------------------------------------------------------- */
+.match-table .charbadge img.bg-survivor,
+.match-table .charbadge img.bg-killer,
+.match-table .recent-opponents img.bg-survivor,
+.match-table .recent-opponents img.bg-killer {
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: normal;
+}
+.match-table .charbadge img.bg-survivor,
+.match-table .recent-opponents img.bg-survivor {
+  background-color: #10202e;
+  background-image: url("img/survivor_bg.png");
+}
+.match-table .charbadge img.bg-killer,
+.match-table .recent-opponents img.bg-killer {
+  background-color: #2a1414;
+  background-image: url("img/killer_bg.png");
+}
+
+/* Персонаж без картинки: фон всё равно читается — силуэт поверх текстуры. */
+.match-table .charbadge img.is-empty.bg-survivor,
+.match-table .charbadge img.is-empty.bg-killer {
+  opacity: .95;
+  background-blend-mode: normal;
+}
+
+/* ------------------------------ match page ------------------------------- */
+
+/* Окно матча остаётся фиксированного размера, как остальные страницы. */
+.match-page .match-title { margin: 0 0 10px; font-size: 25px; font-weight: 800; letter-spacing: -.2px; }
+
+.match-page .match-hero.match-hero-big { margin-top: 0; }
+.match-page .match-hero.match-hero-big .mapbig { height: 240px; }
+.match-hero-top { position: absolute; top: 10px; left: 12px; padding: 4px 9px; border-radius: 6px; background: rgba(0, 0, 0, .62); font-size: 12px; color: #ddd; }
+.match-hero-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 26px 12px 10px; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .85)); }
+.match-hero-outcome { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+.match-hero-outcome .resicon { width: 28px; height: 28px; border-radius: 5px; background: #222; }
+.match-hero-map { font-size: 13px; color: #e8e8e8; }
+
+.match-win { color: var(--win-soft); }
+.match-loss { color: var(--loss-soft); }
+.match-accent { color: var(--accent-soft); }
+.match-neutral { color: #cfcfcf; }
+
+.match-page .match-block { border: 1px solid #2c2c2c; border-radius: 10px; background: #171717; padding: 0 10px 10px; margin-top: 12px; }
+.match-block-head { padding: 10px 2px 4px; font-size: 13px; font-weight: 600; color: #ddd; }
+
+.match-row { display: flex; align-items: center; gap: 12px; padding: 9px 11px; border: 1px solid #262626; border-radius: 10px; background: #181818; margin-top: 8px; flex-wrap: nowrap; }
+.match-row.is-me { background: #1b2430; border-color: #2b3a4a; }
+.match-row.is-killer { background: #241314; border-color: #4a1d1f; }
+.match-row .portrait { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #222; flex: 0 0 auto; }
+
+.match-ring { position: relative; width: 46px; height: 46px; flex: 0 0 auto; display: inline-block; }
+.match-ring-pr { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #8a8a8a; background: #141414; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; color: #f0f0f0; }
+.match-ring-lvl { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #2b2b2b; background: #0f0f0f; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #bdbdbd; z-index: 1; }
+.match-row.is-me .match-ring-pr { border-color: #4f7fb0; }
+.match-row.is-killer .match-ring-pr { border-color: #9b4747; }
+
+.match-who { min-width: 150px; max-width: 185px; flex: 0 0 auto; }
+.match-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.match-me-tag { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #9fc3e8; border: 1px solid #35506b; border-radius: 4px; padding: 0 4px; vertical-align: 1px; }
+.match-status { font-size: 11.5px; margin-top: 1px; white-space: nowrap; }
+
+.match-loadout { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
+.match-perks { display: flex; align-items: center; gap: 2px; padding: 8px 8px 8px 10px; flex: 0 0 auto; }
+.match-row .perk { width: 40px; height: 40px; margin: 0; border-radius: 6px; background: #222; }
+.match-items { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.match-row .loadicon { width: 40px; height: 40px; border-radius: 7px; }
+.match-slot { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; }
+.match-slot[data-match-list], .match-entity-link { cursor: pointer; }
+.match-entity-link { display: inline-flex; align-items: center; }
+.match-entity-link:hover, .match-slot[data-match-list]:hover { filter: brightness(1.15); }
+.match-slot.empty { border: 1px dashed rgba(150, 150, 150, .42); background: rgba(22, 22, 22, .28); color: #888; font-size: 17px; }
+.match-slot.filled { border: 1px solid #333; background: #161616; padding: 2px; }
+.match-slot.filled .loadicon { width: 100%; height: 100%; object-fit: contain; border-radius: 0; }
+.match-sep { width: 1px; height: 28px; background: #333; flex: 0 0 auto; margin: 0 2px; }
+.match-plus { color: #777; font-size: 13px; }
+
+.match-result { flex: 0 0 auto; margin-left: 10px; display: flex; align-items: center; gap: 6px; min-width: 78px; justify-content: flex-end; }
+.match-result .resicon { width: 36px; height: 36px; }
+.match-result .resicon.sacrificed { width: 28px; height: 28px; }
+.match-time { font-size: 11.5px; color: #cfcfcf; font-variant-numeric: tabular-nums; }
+
+.match-emblems { display: flex; gap: 4px; align-items: center; margin-left: 8px; flex: 0 0 auto; }
+.match-emb { width: 26px; height: 26px; border-radius: 5px; background-size: cover; background-position: center; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.match-emb img { width: 20px; height: 20px; object-fit: contain; display: block; }
+.match-emb.none { border: 1px dashed rgba(150, 150, 150, .42); background: rgba(22, 22, 22, .28); color: #777; font-size: 12px; }
+
+.match-right { text-align: right; flex: 0 0 auto; min-width: 86px; }
+.match-score { font-size: 19px; font-weight: 800; line-height: 1.05; }
+.match-blood { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+.match-details-bar { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.match-details-cap { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #888; flex: 1; }
+.match-details-toggle { background: #1c1c1c; border: 1px solid #333; color: #cfcfcf; border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+.match-details-toggle:hover { border-color: var(--accent); color: #fff; }
+.match-details-toggle .chev { font-size: 12px; transition: transform .15s; display: inline-block; }
+.match-page:not(.is-open) .match-details-toggle .chev { transform: rotate(-90deg); }
+.match-page:not(.is-open) .match-details { display: none; }
+
+.match-details { margin-top: 10px; }
+.match-details-title { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #888; margin: 6px 0 8px; }
+.match-detail-player { border: 1px solid #262626; border-radius: 10px; background: #171717; padding: 10px 12px; margin-top: 8px; }
+.match-detail-player.is-me { border-color: #2b3a4a; }
+.match-detail-player.is-killer { border-color: #4a1d1f; }
+.match-detail-head { display: flex; align-items: center; gap: 10px; }
+.match-detail-portrait { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; background: #222; flex: 0 0 auto; }
+.match-detail-who { min-width: 0; }
+.match-detail-name { font-size: 14px; font-weight: 600; }
+.match-detail-role { font-size: 11px; color: var(--muted); font-weight: 400; }
+.match-detail-status { font-size: 11.5px; margin-top: 1px; }
+.match-detail-rating { margin-left: auto; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--accent-soft); white-space: nowrap; }
+.match-detail-emblems { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 10px; }
+.match-detail-emb { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.match-emb46 { width: 44px; height: 44px; border-radius: 8px; background-size: cover; background-position: center; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.match-emb46 img { width: 34px; height: 34px; object-fit: contain; display: block; }
+.match-emb-info { flex: 1 1 auto; min-width: 0; }
+.match-emb-top { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
+.match-emb-name { font-size: 12px; font-weight: 700; letter-spacing: .03em; }
+.match-emb-state { font-size: 11px; }
+.match-emb-state.q-iridescent { color: #e06060; }
+.match-emb-state.q-gold { color: #e2bc5c; }
+.match-emb-state.q-silver { color: #c2cad1; }
+.match-emb-state.q-bronze { color: #c08a55; }
+.match-emb-state.q-none { color: #777; }
+.match-emb-cat { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); margin: 2px 0 3px; }
+.match-emb-cat b { color: #ddd; font-weight: 600; }
+.match-emb-info .bar { height: 5px; min-width: 0; }
+.match-detail-meta { font-size: 11px; color: var(--muted); margin-top: 9px; }
+.match-detail-meta b { color: #cfcfcf; font-weight: 600; }
+.match-detail-none { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+@media (max-width: 1000px) {
+  .match-row { flex-wrap: wrap; }
+  .match-who { max-width: none; }
+}

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DBDVibe</title>
+  <link rel="stylesheet" href="dashboard.css?v=1.0.0" />
+</head>
+<body>
+  <nav class="rail" aria-label="Разделы">
+    <button data-goto="topAnchor" title="К началу страницы">Селектор</button>
+    <button data-goto="secGeneral" title="Общая статистика аккаунта">Аккаунт</button>
+    <button data-goto="secTimeline" title="Активность">Активность</button>
+    <button data-goto="survivorGrid" id="railMine" title="Мои выжившие">Мои выжившие</button>
+    <button data-goto="secKillers" title="Убийцы">Убийцы</button>
+    <button data-goto="secTeammates" id="railSurvivors" title="Тиммейты">Тиммейты</button>
+    <button data-goto="secPerks" title="Перки">Перки</button>
+    <button data-goto="secMaps" title="Карты">Карты</button>
+    <button data-goto="secItems" title="Предметы">Предметы</button>
+    <button data-goto="secMatches" title="История матчей">История матчей</button>
+    <button id="railLastMatch" data-last-match title="Последний матч">Последний матч</button>
+  </nav>
+
+  <div class="wrap">
+    <header class="top" id="topAnchor">
+      <h1>DBDVibe
+        <span>Твой вайб по матчам Dead by Daylight · <a href="https://dbdvibe.com" target="_blank" rel="noopener">dbdvibe.com</a></span>
+      </h1>
+      <div class="actions">
+        <button id="sync" class="primary" data-tip="Загрузить последние матчи и обновить сводку аккаунта">Синхронизировать</button>
+        <button id="dbdStats" data-tip="Открыть историю матчей на stats.deadbydaylight.com">DBD STATS</button>
+        <button id="csv" data-tip="Скачать текущую выборку матчей в CSV для Excel">Экспорт CSV</button>
+        <button id="json" data-tip="Скачать весь архив матчей в JSON. Токены и настройки не входят">Бэкап JSON</button>
+        <button id="jsonImport" data-tip="Загрузить архив матчей из JSON-файла (Бэкап JSON) в расширение">Импорт JSON</button>
+        <button type="button" id="langBtn" data-tip="Язык / Language" aria-label="Язык / Language">RU</button>
+        <button type="button" id="donateBtn" data-tip="Поддержать проект" aria-label="Поддержать проект">🪙</button>
+        <button type="button" id="settingsBtn" data-tip="Настройки и визуальные эффекты" aria-label="Настройки"><span class="gear"></span></button>
+      </div>
+    </header>
+
+    <div id="status" class="status" aria-live="polite">Загрузка…</div>
+
+    <div id="banner" class="banner">
+      <div id="bannerText"><b>Подключение к сайту прервалось.</b> Откройте историю матчей на сайте и обновите страницу при необходимости.</div>
+      <button id="openSite">Выполнить вход</button>
+    </div>
+
+    <div class="controls" id="controls">
+      <div class="role-switch" data-role="all" role="tablist" aria-label="Роль">
+        <button type="button" class="role-option" data-role="survivor" role="tab" aria-selected="false">
+          <span class="role-dot"></span>Выживший
+        </button>
+        <button type="button" class="role-option is-active" data-role="all" role="tab" aria-selected="true">
+          <span class="role-dot"></span>Общая
+        </button>
+        <button type="button" class="role-option" data-role="killer" role="tab" aria-selected="false">
+          <span class="role-dot"></span>Убийца
+        </button>
+        <span class="role-thumb" aria-hidden="true"></span>
+      </div>
+
+      <div class="filter-grid">
+        <div class="field period-field">
+          <span>Период</span>
+          <div class="period-picker" id="periodPicker">
+            <button type="button" class="period-btn" id="periodBtn" aria-haspopup="dialog" aria-expanded="false">всё время</button>
+            <div class="period-pop" id="periodPop" hidden>
+              <div class="period-presets" id="periodPresets">
+                <button type="button" data-days="0">всё время</button>
+                <button type="button" data-days="3">3 дня</button>
+                <button type="button" data-days="7">7 дней</button>
+                <button type="button" data-days="30">30 дней</button>
+                <button type="button" data-month="1">этот месяц</button>
+                <button type="button" data-days="90">90 дней</button>
+              </div>
+              <div class="period-cal">
+                <div class="period-cal-head">
+                  <button type="button" class="period-nav" data-mon="-1" aria-label="Предыдущий месяц">‹</button>
+                  <span id="periodMonth"></span>
+                  <button type="button" class="period-nav" data-mon="1" aria-label="Следующий месяц">›</button>
+                </div>
+                <div class="period-cal-week">
+                  <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                </div>
+                <div class="period-cal-grid" id="periodGrid"></div>
+                <div class="period-cal-foot"><span id="periodHint">Выберите начало и конец</span></div>
+              </div>
+            </div>
+            <select id="fPeriod" hidden data-cselect="1">
+              <option value="0">всё время</option>
+              <option value="3">3 дня</option>
+              <option value="7">7 дней</option>
+              <option value="30">30 дней</option>
+              <option value="90">90 дней</option>
+            </select>
+            <input type="date" id="fFrom" hidden data-cdate="1" />
+            <input type="date" id="fTo" hidden data-cdate="1" />
+          </div>
+        </div>
+        <label class="field">
+          <span>Режим</span>
+          <select id="fMode"></select>
+        </label>
+        <label class="field field-wide">
+          <span>Карта</span>
+          <select id="fMap"><option value="">все</option></select>
+        </label>
+        <label class="field field-wide is-empty" id="killerField">
+          <span id="killerLabel">Убийца</span>
+          <select id="fKiller"><option value="">все</option></select>
+        </label>
+        <button type="button" id="fSeason" class="void-switch" data-state="combined" data-tip="Сезонные матчи: объединены в один режим. Нажмите, чтобы разделить по событиям">
+          <span class="void-dot" aria-hidden="true"></span>
+          <span>сезонные</span>
+          <span class="void-state">объединены</span>
+        </button>
+        <button type="button" id="fVoid" class="void-switch" data-state="none" data-tip="Прерванные матчи: скрыты. Нажмите, чтобы показать вместе с обычными">
+          <span class="void-dot" aria-hidden="true"></span>
+          <span>прерванные</span>
+          <span class="void-state">скрыты</span>
+        </button>
+        <button id="reset" class="reset">Сбросить</button>
+      </div>
+    </div>
+
+    <div id="roleStats" class="role-stats"></div>
+
+    <section id="secGeneral" hidden class="general-block collapsed">
+      <h2>Общая статистика аккаунта</h2>
+      <div id="generalCoverHead" class="general-cover-head"></div>
+      <button class="section-toggle" data-collapse="secGeneral" aria-expanded="false" title="Развернуть"><span class="chev">▾</span></button>
+      <div id="generalBody"></div>
+    </section>
+
+    <section id="secTimeline">
+      <h2>Активность <small>наведите для деталей, нажмите, чтобы открыть день</small><span class="tl-legend"><i></i>за убийцу</span></h2>
+      <button class="section-toggle" data-collapse="secTimeline" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+      <div id="timeline" class="timeline-wrap"><div class="timeline-scroll"></div></div>
+    </section>
+
+    <div class="grid2" id="survivorGrid">
+      <section id="secSurvivors">
+        <h2>Мои выжившие <small>топ-3: матчи · побег</small></h2>
+        <button class="section-toggle" data-collapse="secSurvivors" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+        <div id="survivorNote" class="muted" style="margin-bottom:8px"></div>
+        <div id="survivorTable"></div>
+      </section>
+      <section id="secMyKillers">
+        <h2>Мои убийцы <small>топ-3: матчи · ср. убийств</small></h2>
+        <button class="section-toggle" data-collapse="secMyKillers" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+        <div id="myKillers"></div>
+      </section>
+    </div>
+
+    <section id="secKillers">
+      <h2>Убийцы <small>по числу встреч за <span id="killerMatchesCount"></span></small></h2>
+      <button class="section-toggle" data-collapse="secKillers" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+      <div id="killerNote" class="team-note muted"></div>
+      <div id="killerTable" class="killer-table"></div>
+      <div id="killerMore" class="more-wrap"></div>
+    </section>
+
+    <section id="secSurvivorsFaced" hidden>
+      <h2>Выжившие <small>по числу встреч за <span id="facedMatchesCount"></span></small></h2>
+      <button class="section-toggle" data-collapse="secSurvivorsFaced" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+      <div id="survivorFacedNote" class="team-note muted"></div>
+      <div id="survivorsFacedTable" class="killer-table"></div>
+      <div id="survivorsFacedMore" class="more-wrap"></div>
+    </section>
+
+    <section id="secTeammates" hidden>
+      <h2>Тиммейты <small>выжившие, с которыми ты играл за <span id="teammatesMatchesCount"></span> · мои смерти в этих матчах</small></h2>
+      <button class="section-toggle" data-collapse="secTeammates" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+      <div id="teamNote" class="team-note muted"></div>
+      <div id="teammatesTable"></div>
+      <div id="teammatesMore" class="more-wrap"></div>
+    </section>
+
+    <section id="secPerks">
+      <h2>Перки <small id="perksHint">клик по перку открывает его статистику</small></h2>
+      <button class="section-toggle" data-collapse="secPerks" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+
+      <div class="perk-grid">
+        <div class="perk-block" id="perkMineBlock">
+          <h3 id="perkMineTitle">Мои перки за выжившего</h3>
+          <button class="section-toggle" data-collapse="perkMineBlock" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+          <div id="perkMine"></div>
+          <div id="perkMineMore" class="more-wrap"></div>
+        </div>
+        <div class="perk-block" id="perkMyKillerBlock">
+          <h3>Мои перки за убийцу</h3>
+          <button class="section-toggle" data-collapse="perkMyKillerBlock" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+          <div id="perkMyKiller"></div>
+          <div id="perkMyKillerMore" class="more-wrap"></div>
+        </div>
+        <div class="perk-block" id="perkMateBlock">
+          <h3 id="perkMateTitle">Перки тиммейтов</h3>
+          <div id="perkMate"></div>
+          <div id="perkMateMore" class="more-wrap"></div>
+        </div>
+        <div class="perk-block" id="perkKillerBlock">
+          <h3>Перки убийц</h3>
+          <div id="perkKiller"></div>
+          <div id="perkKillerMore" class="more-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="secMaps">
+      <h2>Карты <small>топ по числу матчей · полная таблица под спойлером</small></h2>
+      <button class="section-toggle" data-collapse="secMaps" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+      <div id="mapTable"></div>
+      <div id="mapMore" class="more-wrap"></div>
+    </section>
+
+    <section id="secItems">
+      <h2>Предметы</h2>
+      <button class="section-toggle" data-collapse="secItems" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+
+      <div class="perk-grid">
+        <div class="perk-block" id="itemsMineBlock">
+          <h3>Мои предметы и аддоны</h3>
+          <div id="itemsMine"></div>
+          <div id="itemsMineMore" class="more-wrap"></div>
+        </div>
+        <div class="perk-block" id="itemsMineOnlyBlock">
+          <h3>Мои предметы</h3>
+          <div id="itemsMineOnly"></div>
+          <div id="itemsMineOnlyMore" class="more-wrap"></div>
+        </div>
+        <div class="perk-block" id="itemsTeamBlock">
+          <h3>Предметы и аддоны тиммейтов</h3>
+          <div id="itemsTeam"></div>
+          <div id="itemsTeamMore" class="more-wrap"></div>
+        </div>
+        <div class="perk-block" id="itemsTeamOnlyBlock">
+          <h3>Предметы тиммейтов</h3>
+          <div id="itemsTeamOnly"></div>
+          <div id="itemsTeamOnlyMore" class="more-wrap"></div>
+        </div>
+        <div class="perk-block" id="itemsEnemyBlock">
+          <h3 id="itemsEnemyTitle">Предметы и аддоны против меня</h3>
+          <div id="itemsEnemy"></div>
+          <div id="itemsEnemyMore" class="more-wrap"></div>
+        </div>
+        <div class="perk-block" id="itemsEnemyOnlyBlock">
+          <h3 id="itemsEnemyOnlyTitle">Предметы против меня</h3>
+          <div id="itemsEnemyOnly"></div>
+          <div id="itemsEnemyOnlyMore" class="more-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="secMatches">
+      <h2>История матчей <small>клик по убийце или выжившему открывает детали</small></h2>
+      <button class="section-toggle" data-collapse="secMatches" aria-expanded="true" title="Свернуть"><span class="chev">▾</span></button>
+      <div class="recent-controls">
+        <label>Показывать
+          <select id="fLimit">
+            <option value="15">15</option>
+            <option value="25">25</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="all">все</option>
+          </select>
+        </label>
+        <button id="more">Добавить ещё 50</button>
+        <span id="recentCount" class="muted"></span>
+      </div>
+      <div id="recent" class="match-table"></div>
+    </section>
+
+    <div class="foot">
+      Данные хранятся локально в браузере. Сайт отдаёт только последние 50 матчей,
+      поэтому история копится с момента установки.
+    </div>
+  </div>
+
+  <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Детали">
+    <div class="modal-backdrop" data-backdrop></div>
+    <div class="modal-card">
+      <div class="modal-actions">
+        <button class="modal-back" data-back id="modalBack" aria-label="Назад" title="Назад" hidden>←</button>
+        <button class="modal-close" data-close id="modalClose" aria-label="Закрыть" title="Закрыть">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="tip" class="tip" hidden role="tooltip"></div>
+
+  <div id="updateToast" class="update-toast" hidden role="status" aria-live="polite">
+    <span id="updateToastText"></span>
+    <button id="updateToastClose" aria-label="Закрыть">×</button>
+  </div>
+
+  <div id="catToast" class="cat-toast" hidden role="dialog" aria-live="polite">
+    <span id="catToastText" class="cat-toast-text"></span>
+    <button id="catToastCat" class="cat-toast-cat" type="button" aria-label="Поддержать проект">
+      <img src="/img/cat.webp" alt="">
+      <span class="cat-toast-close" data-cat-close title="Закрыть">×</span>
+    </button>
+  </div>
+
+  <script src="dashboard.js?v=1.0.0"></script>
+</body>
+</html>
+

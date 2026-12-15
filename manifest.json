@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "DBDVibe",
+  "version": "1.0.0",
+  "description": "Собирает последние матчи Dead by Daylight и показывает личную статистику. Сайт: dbdvibe.com",
+  "icons": {
+    "16": "img/icon16.png",
+    "32": "img/icon32.png",
+    "48": "img/icon48.png",
+    "128": "img/icon128.png"
+  },
+  "permissions": ["storage", "alarms", "unlimitedStorage", "scripting"],
+  "host_permissions": [
+    "https://account-backend.bhvr.com/*",
+    "https://account.bhvr.com/*",
+    "https://stats.deadbydaylight.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "DBDVibe — открыть статистику",
+    "default_icon": {
+      "16": "img/icon16.png",
+      "32": "img/icon32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://stats.deadbydaylight.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://account.bhvr.com/account/*/redirect",
+        "https://account.bhvr.com/account/*/redirect/*"
+      ],
+      "js": ["auth.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
